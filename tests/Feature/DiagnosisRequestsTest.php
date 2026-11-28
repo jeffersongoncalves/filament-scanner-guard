@@ -4,6 +4,7 @@ use Illuminate\Foundation\Auth\User;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnosisResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequestResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequestResource\Pages\ListScannerGuardDiagnosisRequests;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequestResource\Pages\ViewScannerGuardDiagnosisRequest;
 use JeffersonGoncalves\ScannerGuard\Facades\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
@@ -42,10 +43,22 @@ it('records who asked and shows what each server answered', function () {
         ->assertCanSeeTableRecords([$request])
         ->assertTableColumnStateSet('status', '1/2', $request)
         ->assertSee(['203.0.113.9', 'Ana'])
-        ->mountTableAction('view', $request)
-        // Filament 3 renders the mounted modal in the page.
-        ->assertSee(['web-1', 'web-2', 'BLOCKED on this server by: fail2ban', 'Done', 'Waiting'])
-        ->assertDontSee('<script>', escape: false);
+        ->assertTableActionHasUrl('view', ScannerGuardDiagnosisRequestResource::getUrl('view', ['record' => $request]), $request);
+
+    // A page, one collapsed section per server with its status and verdict in the header.
+    Livewire::test(ViewScannerGuardDiagnosisRequest::class, ['record' => $request->getKey()])
+        ->assertOk()
+        ->assertSeeInOrder(['web-1', 'Done · BLOCKED on this server by: fail2ban', 'web-2', 'Waiting'])
+        ->assertSeeHtml('&lt;script&gt;')
+        ->assertDontSeeHtml("\n<script>")
+        ->assertSeeHtml('collapsed')
+        ->assertSeeHtml('wire:poll.10s'); // web-2 has yet to answer
+
+    ScannerGuard::recordDiagnosis('web-2', $request->diagnoses()->where('source', 'web-2')->sole()->id, "== verdict ==\n  Nothing on this server blocks it");
+
+    Livewire::test(ViewScannerGuardDiagnosisRequest::class, ['record' => $request->getKey()])
+        ->assertSee('Nothing on this server blocks it')
+        ->assertDontSeeHtml('wire:poll.10s');
 });
 
 it('filters the requests by server', function () {

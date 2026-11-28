@@ -345,6 +345,36 @@ class ScannerGuardPlugin implements Plugin
     }
 
     /**
+     * Central app that can ask its agents to update (core 2.13+, after its
+     * add_update_to_scanner_guard_agents migration ran).
+     */
+    public static function updatesAgents(): bool
+    {
+        return static::receivesHeartbeats()
+            && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'update_to'));
+    }
+
+    /**
+     * Agents get a group and tags in the panel (core 2.13+, after its
+     * add_labels_to_scanner_guard_agents migration ran).
+     */
+    public static function labelsAgents(): bool
+    {
+        return static::receivesHeartbeats()
+            && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'tags'));
+    }
+
+    /**
+     * Agents carry the address their requests come from (core 2.13+, after its
+     * add_public_ip_to_scanner_guard_agents migration ran).
+     */
+    public static function storesAgentPublicIp(): bool
+    {
+        return static::receivesHeartbeats()
+            && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'public_ip'));
+    }
+
+    /**
      * Central app receiving scanner-guard-agent server snapshots (core 2.12+,
      * after its inventory migrations ran).
      */
