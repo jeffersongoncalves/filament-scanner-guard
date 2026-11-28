@@ -257,6 +257,9 @@ return [
         'relayout' => 'Yeniden düzenle',
         'hint' => 'Yakınlaştırmak için kaydırın, taşımak için sürükleyin. Ayrıntılar için bir sunucuya dokunun.',
         'depends_on' => 'Bağımlı olduğu',
+        'connection' => 'Bağlantı',
+        'used_by' => 'Kullanan',
+        'unknown' => 'Bilinmiyor',
         'columns' => [
             'app' => 'Uygulamalar',
             'worker' => 'Worker’lar',

@@ -108,6 +108,36 @@ it('names the site of each worker from its folder', function () {
     $page->assertSee(['queue', '· locacao.test', 'horizon', '· sso']);
 });
 
+it('says what each edge reaches, a database on any port', function () {
+    mapServer('db-02', [
+        'host' => ['hostname' => 'db-02', 'ips' => ['10.0.0.40'], 'role' => 'db'],
+        'services' => [
+            ['name' => 'mysqld', 'port' => 3310, 'bind' => '10.0.0.40', 'version' => '8.0.36'],
+            ['name' => 'sshd', 'port' => 2200, 'bind' => '0.0.0.0'],
+        ],
+    ]);
+    mapServer('app-04', [
+        'host' => ['hostname' => 'app-04', 'ips' => ['10.0.0.41'], 'role' => 'app'],
+        'dependencies' => [
+            ['from' => 'shop.test', 'to_ip' => '10.0.0.40', 'to_port' => 3310, 'kind' => 'mysql'],
+            ['from' => 'blog.test', 'to_ip' => '198.51.100.7', 'to_port' => 33061, 'kind' => 'mysql'],
+            ['from' => 'rsync', 'to_ip' => '10.0.0.40', 'to_port' => 2200, 'kind' => 'tcp'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '198.51.100.8', 'to_port' => 5432, 'kind' => 'tcp'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '198.51.100.9', 'to_port' => 4444, 'kind' => 'tcp'],
+        ],
+    ]);
+
+    $edges = collect(invade(Livewire::test(FleetMapPage::class)->instance())->getViewData()['graph'])->where('group', 'edges');
+
+    expect($edges->map(fn (array $e): string => $e['data']['label'].' = '.($e['data']['what'] ?? '?'))->sort()->values()->all())->toBe([
+        'PostgreSQL :5432 · 1 = PostgreSQL',
+        'mysql :33061 · 1 = MySQL',
+        'mysql :3310 · 1 = mysqld 8.0.36',
+        'sshd :2200 · 1 = sshd',
+        'tcp :4444 · 1 = ?',
+    ])->and($edges->first()['data'])->toHaveKeys(['from', 'to', 'port', 'systems']);
+});
+
 it('groups the Cloudflare addresses into one node', function () {
     mapServer('app-03', [
         'host' => ['hostname' => 'app-03', 'ips' => ['10.0.0.32'], 'role' => 'app'],

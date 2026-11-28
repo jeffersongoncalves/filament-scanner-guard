@@ -257,6 +257,9 @@ return [
         'relayout' => 'Rearrange',
         'hint' => 'Scroll to zoom, drag to move. Tap a server for its details.',
         'depends_on' => 'Depends on',
+        'connection' => 'Connection',
+        'used_by' => 'Used by',
+        'unknown' => 'Unknown',
         'columns' => [
             'app' => 'Apps',
             'worker' => 'Workers',

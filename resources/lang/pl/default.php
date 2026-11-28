@@ -257,6 +257,9 @@ return [
         'relayout' => 'Rozmieść ponownie',
         'hint' => 'Przewiń, aby powiększyć, przeciągnij, aby przesunąć. Dotknij serwera, aby zobaczyć szczegóły.',
         'depends_on' => 'Zależy od',
+        'connection' => 'Połączenie',
+        'used_by' => 'Używane przez',
+        'unknown' => 'Nieznane',
         'columns' => [
             'app' => 'Aplikacje',
             'worker' => 'Workery',
