@@ -55,6 +55,8 @@ function sgStyle(p) {
         { selector: 'node[type = "external"]', style: { shape: 'ellipse', 'border-style': 'dashed', color: p.muted, 'font-size': 11 } },
         // Every Cloudflare address in one node (FleetMapPage::graphElements()).
         { selector: 'node[type = "cloudflare"]', style: { shape: 'ellipse', 'border-color': '#f38020', 'border-width': 2.5, 'font-size': 11 } },
+        // Every address of another provider set in the plugin (mapProviders()).
+        { selector: 'node[type = "provider"]', style: { shape: 'ellipse', 'border-color': '#0ea5e9', 'border-width': 2.5, 'font-size': 11 } },
         { selector: 'node[severity = "critical"]', style: { 'border-color': p.critical, 'border-width': 3 } },
         { selector: 'node[severity = "high"], node[severity = "medium"]', style: { 'border-color': p.warning, 'border-width': 2.5 } },
         { selector: 'node[?stale]', style: { opacity: 0.5 } },
@@ -81,6 +83,8 @@ function sgStyle(p) {
         },
         { selector: 'edge[kind = "mysql"], edge[kind = "pgsql"]', style: { 'line-color': p.mysql, 'target-arrow-color': p.mysql } },
         { selector: 'edge[kind = "redis"]', style: { 'line-color': p.redis, 'target-arrow-color': p.redis } },
+        // What the search doesn't match.
+        { selector: '.sg-faded', style: { opacity: 0.12 } },
     ]
 }
 
@@ -88,6 +92,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('scannerGuardFleetMap', () => ({
         selected: null,
         edge: null,
+        query: '',
         cy: null,
 
         // Found in the DOM, not with $refs: Alpine runs init() before it reaches
@@ -186,6 +191,25 @@ document.addEventListener('alpine:init', () => {
             if (added) {
                 this.layout(true)
             }
+            this.search()
+        },
+
+        // Fades what doesn't match the search: a node by its label, an edge by its
+        // label, what it reaches or the sites using it, and the two ends of an edge that does.
+        search() {
+            if (!this.cy) {
+                return
+            }
+            const q = this.query.trim().toLowerCase()
+            const all = this.cy.elements()
+            all.removeClass('sg-faded')
+            if (q === '') {
+                return
+            }
+            const has = (value) => String(value ?? '').toLowerCase().includes(q)
+            const edges = this.cy.edges().filter((e) => has(e.data('label')) || has(e.data('what')) || (e.data('systems') || []).some(has))
+            const nodes = this.cy.nodes().filter((n) => has(n.data('label'))).union(edges.connectedNodes())
+            all.difference(nodes.union(edges)).addClass('sg-faded')
         },
     }))
 })

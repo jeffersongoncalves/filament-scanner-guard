@@ -22,6 +22,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\Scanne
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\ScannerGuardBanResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBlocklist\ScannerGuardBlocklistResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\ScannerGuardDiagnosisRequestResource;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardFindingMutes\ScannerGuardFindingMuteResource;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
@@ -29,9 +30,9 @@ use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentNginxRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardFindingMute;
 use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Topology;
-use ReflectionClass;
 
 class ScannerGuardPlugin implements Plugin
 {
@@ -50,6 +51,51 @@ class ScannerGuardPlugin implements Plugin
     protected bool|Closure $publicStatusPage = false;
 
     protected string $publicStatusPagePath = 'scanner-guard-status';
+
+    /** @var array<string, list<string>> */
+    protected array $mapProviders = [];
+
+    /** @var list<string> */
+    protected array $hiddenServices = ['code-*', 'cursor-*', 'windsurf-*'];
+
+    /**
+     * More providers whose addresses the fleet map groups into one node each,
+     * like Cloudflare's: a cloud, a client's range. By name, CIDR ranges.
+     *
+     * @param  array<string, list<string>>  $providers
+     */
+    public function mapProviders(array $providers): static
+    {
+        $this->mapProviders = $providers;
+
+        return $this;
+    }
+
+    /** @return array<string, list<string>> */
+    public function getMapProviders(): array
+    {
+        return $this->mapProviders;
+    }
+
+    /**
+     * Services the fleet map leaves out when they only listen on the
+     * loopback, by name with * wildcards. By default an editor's remote
+     * server (VS Code, Cursor, Windsurf), on a new random port every time.
+     *
+     * @param  list<string>  $names
+     */
+    public function hiddenServices(array $names): static
+    {
+        $this->hiddenServices = $names;
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function getHiddenServices(): array
+    {
+        return $this->hiddenServices;
+    }
 
     public function getId(): string
     {
@@ -103,6 +149,8 @@ class ScannerGuardPlugin implements Plugin
         // Core 2.12+, hidden until its inventory migrations ran.
         if (class_exists(Topology::class)) {
             $panel->pages([FleetMapPage::class]);
+            // Hidden until core's create_finding_tables migration ran.
+            $panel->resources([ScannerGuardFindingMuteResource::class]);
         }
 
         // Outside the auth middleware, like the login page.
@@ -385,16 +433,30 @@ class ScannerGuardPlugin implements Plugin
     }
 
     /**
-     * Every public IP a server answers on: core 2.16+ reads them from its
-     * inventory.public_ips (one or several); before, the one it stored.
+     * Every public IP a server answers on: the ones set in the panel, else
+     * its inventory.public_ips (one or several), else the one it stored.
      *
      * @return list<string>
      */
-    public static function publicIps(string $source, ?string $stored): array
+    public static function publicIps(ScannerGuardAgent $agent): array
     {
-        return (new ReflectionClass(ScannerGuard::class))->hasMethod('agentPublicIps')
-            ? app(ScannerGuard::class)->agentPublicIps($source, $stored)
-            : ($stored !== null ? [$stored] : []);
+        return app(ScannerGuard::class)->agentPublicIps($agent->source, $agent->public_ip, static::setsPublicIps() ? $agent->public_ips : null);
+    }
+
+    /**
+     * Public IPs set in the panel, and findings muted and kept in history
+     * (after core's create_scanner_guard_finding_tables migration ran).
+     */
+    public static function setsPublicIps(): bool
+    {
+        return static::receivesHeartbeats()
+            && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'public_ips'));
+    }
+
+    public static function mutesFindings(): bool
+    {
+        return static::receivesSnapshots()
+            && once(fn (): bool => Schema::hasTable((new ScannerGuardFindingMute)->getTable()));
     }
 
     /**

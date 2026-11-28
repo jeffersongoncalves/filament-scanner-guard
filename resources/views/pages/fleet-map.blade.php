@@ -52,6 +52,10 @@
                 <div class="sg-map-cy-toolbar">
                     <x-filament::button size="sm" color="gray" icon="heroicon-o-arrows-pointing-out" x-on:click="fit()">{{ $t('fit') }}</x-filament::button>
                     <x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-path" x-on:click="relayout()">{{ $t('relayout') }}</x-filament::button>
+                    {{-- Highlights what matches: a server, a site, a service, a port --}}
+                    <x-filament::input.wrapper class="sg-map-search" prefix-icon="heroicon-o-magnifying-glass">
+                        <x-filament::input type="search" x-model="query" x-on:input.debounce.200ms="search()" :placeholder="$t('search')" :aria-label="$t('search')" />
+                    </x-filament::input.wrapper>
                     <span class="sg-map-muted">{{ $t('hint') }}</span>
                 </div>
 
@@ -71,6 +75,7 @@
                     <span><i class="sg-map-swatch sg-map-swatch-high"></i>{{ $t('severities.high') }} / {{ $t('severities.medium') }}</span>
                     <span><i class="sg-map-swatch sg-map-swatch-external"></i>{{ $t('columns.external') }}</span>
                     <span><i class="sg-map-swatch sg-map-swatch-external sg-map-swatch-cloudflare"></i>Cloudflare</span>
+                    <span><i class="sg-map-swatch sg-map-swatch-external sg-map-swatch-provider"></i>{{ $t('provider') }}</span>
                 </div>
             @endif
         </x-filament::section>
@@ -244,6 +249,10 @@
                                         <th>{{ $t('severity') }}</th>
                                         <th>{{ $t('finding') }}</th>
                                         <th>{{ $t('evidence') }}</th>
+                                        <th>{{ $t('since') }}</th>
+                                        @if ($mutes)
+                                            <th><span class="sr-only">{{ __('filament-scanner-guard::default.finding_mutes.mute') }}</span></th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -252,6 +261,10 @@
                                             <td><x-filament::badge :color="$severityColor[$finding['severity']] ?? 'gray'" size="sm">{{ $t('severities.' . $finding['severity']) }}</x-filament::badge></td>
                                             <td>{{ $finding['title'] }}</td>
                                             <td><code>{{ $finding['evidence'] }}</code></td>
+                                            <td class="sg-map-muted" title="{{ $finding['first_seen_at'] }}">{{ \Illuminate\Support\Carbon::parse($finding['first_seen_at'])->diffForHumans() }}</td>
+                                            @if ($mutes)
+                                                <td>{{ ($this->muteAction)(['source' => $finding['server'], 'key' => $finding['key']]) }}</td>
+                                            @endif
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -261,6 +274,38 @@
                 @endforeach
             @endif
         </x-filament::section>
+
+        {{-- Findings gone in the last 30 days (core 2.17+): fixed, or muted --}}
+        @if ($resolved !== [])
+            <x-filament::section :heading="$t('resolved')" collapsible collapsed>
+                <div class="sg-map-table-wrap">
+                    <table class="sg-map-table">
+                        <thead>
+                            <tr>
+                                <th>{{ $t('server') }}</th>
+                                <th>{{ $t('severity') }}</th>
+                                <th>{{ $t('finding') }}</th>
+                                <th>{{ $t('opened') }}</th>
+                                <th>{{ $t('closed') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($resolved as $item)
+                                @php($opened = \Illuminate\Support\Carbon::parse($item['opened_at']))
+                                @php($closed = \Illuminate\Support\Carbon::parse($item['closed_at']))
+                                <tr>
+                                    <td>{{ $labels[$item['server']] ?? $item['server'] }}</td>
+                                    <td><x-filament::badge :color="$severityColor[$item['severity']] ?? 'gray'" size="sm">{{ $t('severities.' . $item['severity']) }}</x-filament::badge></td>
+                                    <td>{{ $item['title'] }}</td>
+                                    <td class="sg-map-muted">{{ $opened->setTimezone(config('app.timezone'))->translatedFormat('d/m/Y H:i') }}</td>
+                                    <td class="sg-map-muted">{{ $closed->setTimezone(config('app.timezone'))->translatedFormat('d/m/Y H:i') }} · {{ $opened->diffForHumans($closed, \Carbon\CarbonInterface::DIFF_ABSOLUTE) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-filament::section>
+        @endif
 
         {{-- Services --}}
         <x-filament::section :heading="$t('services')">

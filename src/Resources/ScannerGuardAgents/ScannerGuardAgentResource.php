@@ -22,7 +22,9 @@ use Illuminate\Database\Eloquent\Collection;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\Pages\ListScannerGuardAgents;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
+use JeffersonGoncalves\ScannerGuard\Jobs\NormalizeAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
+use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 
 /**
  * Read-only: rows are written by the agents' heartbeats (core 2.1+). Delete
@@ -72,6 +74,29 @@ class ScannerGuardAgentResource extends Resource
                         ->suggestions(fn (): array => ScannerGuardAgent::allTags()),
                 ])
                 ->action(fn (ScannerGuardAgent $record, array $data) => $record->update(['group' => $data['group'] ?? null, 'tags' => $data['tags'] ?? []]))
+                ->successNotificationTitle(__('filament-scanner-guard::default.agent_labels.saved')),
+            // Core 2.17+ with its create_finding_tables migration: every public IP it answers on,
+            // over inventory.public_ips. Empty: back to the config, or where its requests come from.
+            Action::make('public_ips')
+                ->label(__('filament-scanner-guard::default.agent_labels.edit_public_ips'))
+                ->icon(Heroicon::OutlinedGlobeAlt)
+                ->color('gray')
+                ->visible(fn (): bool => ScannerGuardPlugin::setsPublicIps())
+                ->authorize(fn (ScannerGuardAgent $record): bool => static::canEdit($record))
+                ->fillForm(fn (ScannerGuardAgent $record): array => ['public_ips' => $record->public_ips ?? []])
+                ->schema([
+                    TagsInput::make('public_ips')
+                        ->label(__('filament-scanner-guard::default.agent_labels.public_ip'))
+                        ->helperText(__('filament-scanner-guard::default.agent_labels.help_public_ips'))
+                        ->placeholder('203.0.113.10')
+                        ->nestedRecursiveRules(['ip']),
+                ])
+                ->action(function (ScannerGuardAgent $record, array $data): void {
+                    $ips = app(ScannerGuard::class)->validIps($data['public_ips'] ?? []);
+                    $record->update(['public_ips' => $ips ?: null]);
+                    // The map points dependencies at the new IPs now, not on the next snapshot.
+                    NormalizeAgentSnapshot::resolveTargets();
+                })
                 ->successNotificationTitle(__('filament-scanner-guard::default.agent_labels.saved')),
             DeleteAction::make(),
         ])
@@ -133,7 +158,7 @@ class ScannerGuardAgentResource extends Resource
                 TextColumn::make('public_ip')
                     ->label(__('filament-scanner-guard::default.agent_labels.public_ip'))
                     ->visible(fn (): bool => ScannerGuardPlugin::storesAgentPublicIp())
-                    ->state(fn (ScannerGuardAgent $record): array => ScannerGuardPlugin::publicIps($record->source, $record->public_ip))
+                    ->state(fn (ScannerGuardAgent $record): array => ScannerGuardPlugin::publicIps($record))
                     ->fontFamily('mono')
                     ->listWithLineBreaks()
                     ->copyable()

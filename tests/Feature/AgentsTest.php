@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Schema;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\Pages\ListScannerGuardAgents;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\ScannerGuardAgentResource;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
-use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -59,10 +58,7 @@ it('shows every public IP a server answers on, and the one it leaves from', func
 
     $agent = ScannerGuardAgent::create(['source' => 'web-1', 'public_ip' => '198.51.100.10', 'egress_ip' => '203.0.113.121', 'last_seen_at' => now()]);
 
-    // Core 2.16+ reads the list from the config; before, the stored one only.
-    $public = method_exists(ScannerGuard::class, 'agentPublicIps')
-        ? ['198.51.100.10', '198.51.100.11']
-        : ['198.51.100.10'];
+    $public = ['198.51.100.10', '198.51.100.11'];
 
     Livewire::test(ListScannerGuardAgents::class)
         ->assertTableColumnStateSet('public_ip', $public, $agent)
