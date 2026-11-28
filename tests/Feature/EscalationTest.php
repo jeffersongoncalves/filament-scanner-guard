@@ -1,6 +1,7 @@
 <?php
 
 use Filament\Panel;
+use Illuminate\Support\Facades\Schema;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\ExtendBanAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Pages\ListScannerGuardBans;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Pages\ViewScannerGuardBan;
@@ -59,6 +60,10 @@ it('shows offenses and filters repeat offenders with escalation on', function ()
 });
 
 it('shows the offenses agents and satellites send to the central app, escalation off', function () {
+    if (! Schema::hasColumn('scanner_guard_bans', 'source')) {
+        $this->markTestSkipped('The installed core has no add_source migration.');
+    }
+
     config()->set('scanner-guard.http.server.enabled', true);
 
     $repeat = createBan(['offense' => 2, 'source' => 'vps-01']);
