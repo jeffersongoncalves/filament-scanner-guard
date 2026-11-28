@@ -284,6 +284,11 @@ return [
         'failed' => 'Update mislukt',
     ],
     'agent_labels' => [
+        'keep_group' => 'Leeg houdt de groep van elke agent.',
+        'clear_group' => 'Groep verwijderen',
+        'add_tags' => 'Tags toevoegen',
+        'remove_tags' => 'Tags verwijderen',
+        'bulk_saved' => ':count agent bijgewerkt.|:count agents bijgewerkt.',
         'edit' => 'Groep en tags',
         'group' => 'Groep',
         'tags' => 'Tags',

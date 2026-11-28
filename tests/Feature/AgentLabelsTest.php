@@ -31,6 +31,32 @@ it('sets an agent group and tags from the table', function () {
         ->and($agent->tags)->toBe(['forge', 'legacy']);
 });
 
+it('sets the same group and tags on every selected agent, keeping their other tags', function () {
+    $a = ScannerGuardAgent::create(['source' => 'web-1', 'group' => 'old', 'tags' => ['forge', 'php7'], 'last_seen_at' => now()]);
+    $b = ScannerGuardAgent::create(['source' => 'web-2', 'tags' => ['legacy'], 'last_seen_at' => now()]);
+    $c = ScannerGuardAgent::create(['source' => 'web-3', 'group' => 'other', 'last_seen_at' => now()]);
+
+    Livewire::test(ListScannerGuardAgents::class)
+        ->callTableBulkAction('labels', [$a, $b], ['group' => 'shop', 'add_tags' => ['Production'], 'remove_tags' => ['php7']])
+        ->assertHasNoTableBulkActionErrors()
+        ->assertNotified(trans_choice('filament-scanner-guard::default.agent_labels.bulk_saved', 2, ['count' => 2]));
+
+    expect($a->refresh()->only(['group', 'tags']))->toBe(['group' => 'shop', 'tags' => ['forge', 'production']])
+        ->and($b->refresh()->only(['group', 'tags']))->toBe(['group' => 'shop', 'tags' => ['legacy', 'production']])
+        ->and($c->refresh()->group)->toBe('other');
+
+    // A blank group keeps each one's; clear_group removes it.
+    Livewire::test(ListScannerGuardAgents::class)
+        ->callTableBulkAction('labels', [$a, $c], ['group' => '', 'add_tags' => ['eu']]);
+    expect($a->refresh()->group)->toBe('shop')
+        ->and($c->refresh()->only(['group', 'tags']))->toBe(['group' => 'other', 'tags' => ['eu']]);
+
+    Livewire::test(ListScannerGuardAgents::class)
+        ->callTableBulkAction('labels', [$a, $b], ['clear_group' => true, 'remove_tags' => ['production', 'forge', 'legacy']]);
+    expect($a->refresh()->only(['group', 'tags']))->toBe(['group' => null, 'tags' => ['eu']])
+        ->and($b->refresh()->only(['group', 'tags']))->toBe(['group' => null, 'tags' => null]);
+});
+
 it('groups the agents and filters them by group and tag', function () {
     $a = ScannerGuardAgent::create(['source' => 'web-1', 'group' => 'shop', 'tags' => ['forge'], 'public_ip' => '203.0.113.7', 'last_seen_at' => now()]);
     $b = ScannerGuardAgent::create(['source' => 'web-2', 'group' => 'blog', 'tags' => ['legacy'], 'last_seen_at' => now()]);

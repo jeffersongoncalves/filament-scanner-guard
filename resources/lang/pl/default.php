@@ -284,6 +284,11 @@ return [
         'failed' => 'Aktualizacja nie powiodła się',
     ],
     'agent_labels' => [
+        'keep_group' => 'Puste zachowuje grupę każdego agenta.',
+        'clear_group' => 'Usuń grupę',
+        'add_tags' => 'Dodaj tagi',
+        'remove_tags' => 'Usuń tagi',
+        'bulk_saved' => 'Zaktualizowano :count agenta.|Zaktualizowano :count agentów.',
         'edit' => 'Grupa i tagi',
         'group' => 'Grupa',
         'tags' => 'Tagi',
