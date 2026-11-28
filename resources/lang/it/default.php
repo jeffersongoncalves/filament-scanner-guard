@@ -208,6 +208,9 @@ return [
         'report' => 'Rapporto',
         'requested_at' => 'Richiesta',
         'completed_at' => 'Risposta',
+        'requested_by' => 'Richiesto da',
+        'servers' => 'Server',
+        'blocked_on' => 'Bloccato su',
         'statuses' => [
             'waiting' => 'In attesa',
             'running' => 'In corso',

@@ -208,6 +208,9 @@ return [
         'report' => 'Report',
         'requested_at' => 'Asked',
         'completed_at' => 'Answered',
+        'requested_by' => 'Requested by',
+        'servers' => 'Servers',
+        'blocked_on' => 'Blocked on',
         'statuses' => [
             'waiting' => 'Waiting',
             'running' => 'Running',

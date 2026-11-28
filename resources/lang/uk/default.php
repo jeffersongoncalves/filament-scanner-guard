@@ -208,6 +208,9 @@ return [
         'report' => 'Звіт',
         'requested_at' => 'Запитано',
         'completed_at' => 'Відповідь отримано',
+        'requested_by' => 'Запитав',
+        'servers' => 'Сервери',
+        'blocked_on' => 'Заблоковано на',
         'statuses' => [
             'waiting' => 'Очікує',
             'running' => 'Виконується',

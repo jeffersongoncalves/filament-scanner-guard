@@ -208,6 +208,9 @@ return [
         'report' => 'گزارش',
         'requested_at' => 'درخواست شده',
         'completed_at' => 'پاسخ داده شده',
+        'requested_by' => 'درخواست‌دهنده',
+        'servers' => 'سرورها',
+        'blocked_on' => 'مسدود در',
         'statuses' => [
             'waiting' => 'در انتظار',
             'running' => 'در حال اجرا',
