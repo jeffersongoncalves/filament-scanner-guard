@@ -68,6 +68,100 @@ function mapFleet(): void
     ]);
 }
 
+it('lists a service on IPv4 and IPv6 once, the services table keeps both binds', function () {
+    mapServer('web-01', [
+        'host' => ['hostname' => 'web-01', 'ips' => ['10.0.0.30'], 'role' => 'app'],
+        'services' => [
+            ['name' => 'nginx', 'port' => 80, 'bind' => '0.0.0.0'],
+            ['name' => 'nginx', 'port' => 80, 'bind' => '::'],
+            ['name' => 'redis-server', 'port' => 6379, 'bind' => '127.0.0.1'],
+            ['name' => 'redis-server', 'port' => 6379, 'bind' => '::'],
+        ],
+    ]);
+
+    $page = Livewire::test(FleetMapPage::class);
+    $data = invade($page->instance())->getViewData();
+    $node = collect($data['columns'])->flatten(1)->firstWhere('id', 'web-01');
+
+    expect(collect($node['listening'])->map(fn (array $s): string => $s['name'].':'.$s['port'].($s['exposed'] ? ' exposed' : ''))->all())
+        ->toBe(['nginx:80', 'redis-server:6379 exposed'])
+        ->and(collect($data['graph'])->firstWhere('data.id', 'web-01')['data']['label'])->toContain('● 2')
+        ->and($data['services'])->toHaveCount(4);
+});
+
+it('names the site of each worker from its folder', function () {
+    mapServer('app-02', [
+        'host' => ['hostname' => 'app-02', 'ips' => ['10.0.0.31'], 'role' => 'app'],
+        'systems' => [
+            ['domain' => 'locacao.test', 'root' => '/home/forge/locacao.test/current/public', 'stack' => 'laravel (php8.4)'],
+            ['domain' => null, 'root' => '/home/forge/locacao.test/', 'stack' => 'queue'],
+            ['domain' => null, 'root' => '/home/forge/locacao.test/releases/42', 'stack' => 'artisan'],
+            ['domain' => null, 'root' => '/home/forge/sso/', 'stack' => 'horizon'],
+        ],
+    ]);
+
+    $page = Livewire::test(FleetMapPage::class);
+    $node = collect(invade($page->instance())->getViewData()['columns'])->flatten(1)->firstWhere('id', 'app-02');
+
+    expect(collect($node['systems'])->whereNull('domain')->map(fn (array $s): string => $s['stack'].' · '.$s['site'])->values()->all())
+        ->toBe(['queue · locacao.test', 'artisan · locacao.test', 'horizon · sso']);
+    $page->assertSee(['queue', '· locacao.test', 'horizon', '· sso']);
+});
+
+it('says what each edge reaches, a database on any port', function () {
+    mapServer('db-02', [
+        'host' => ['hostname' => 'db-02', 'ips' => ['10.0.0.40'], 'role' => 'db'],
+        'services' => [
+            ['name' => 'mysqld', 'port' => 3310, 'bind' => '10.0.0.40', 'version' => '8.0.36'],
+            ['name' => 'sshd', 'port' => 2200, 'bind' => '0.0.0.0'],
+        ],
+    ]);
+    mapServer('app-04', [
+        'host' => ['hostname' => 'app-04', 'ips' => ['10.0.0.41'], 'role' => 'app'],
+        'dependencies' => [
+            ['from' => 'shop.test', 'to_ip' => '10.0.0.40', 'to_port' => 3310, 'kind' => 'mysql'],
+            ['from' => 'blog.test', 'to_ip' => '198.51.100.7', 'to_port' => 33061, 'kind' => 'mysql'],
+            ['from' => 'rsync', 'to_ip' => '10.0.0.40', 'to_port' => 2200, 'kind' => 'tcp'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '198.51.100.8', 'to_port' => 5432, 'kind' => 'tcp'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '198.51.100.9', 'to_port' => 4444, 'kind' => 'tcp'],
+        ],
+    ]);
+
+    $edges = collect(invade(Livewire::test(FleetMapPage::class)->instance())->getViewData()['graph'])->where('group', 'edges');
+
+    expect($edges->map(fn (array $e): string => $e['data']['label'].' = '.($e['data']['what'] ?? '?'))->sort()->values()->all())->toBe([
+        'PostgreSQL :5432 · 1 = PostgreSQL',
+        'mysql :33061 · 1 = MySQL',
+        'mysql :3310 · 1 = mysqld 8.0.36',
+        'sshd :2200 · 1 = sshd',
+        'tcp :4444 · 1 = ?',
+    ])->and($edges->first()['data'])->toHaveKeys(['from', 'to', 'port', 'systems']);
+});
+
+it('groups the Cloudflare addresses into one node', function () {
+    mapServer('app-03', [
+        'host' => ['hostname' => 'app-03', 'ips' => ['10.0.0.32'], 'role' => 'app'],
+        'dependencies' => [
+            ['from' => 'php-fpm8.3', 'to_ip' => '104.18.10.251', 'to_port' => 443, 'kind' => 'http'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '2606:4700::6812:bfb', 'to_port' => 443, 'kind' => 'http'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '203.0.113.9', 'to_port' => 443, 'kind' => 'http'],
+        ],
+    ]);
+
+    $page = Livewire::test(FleetMapPage::class);
+    $data = invade($page->instance())->getViewData();
+    $graph = collect($data['graph']);
+
+    expect($graph->where('group', 'nodes')->pluck('data.id')->sort()->values()->all())->toBe(['app-03', 'external:203.0.113.9', FleetMapPage::CLOUDFLARE_NODE])
+        ->and($graph->firstWhere('data.id', FleetMapPage::CLOUDFLARE_NODE)['data'])->toMatchArray(['label' => "Cloudflare\n2 IPs", 'type' => 'cloudflare'])
+        ->and($graph->where('group', 'edges')->pluck('data.label', 'data.target')->all())->toBe([
+            FleetMapPage::CLOUDFLARE_NODE => 'http :443 · 2',
+            'external:203.0.113.9' => 'http :443 · 1',
+        ])
+        ->and(collect(collect($data['columns'])->flatten(1)->firstWhere('id', 'app-03')['outgoing'])->pluck('to')->all())
+        ->toContain('Cloudflare · 104.18.10.251');
+});
+
 it('is hidden until the app receives snapshots', function () {
     config()->set('scanner-guard.http.server.enabled', false);
 
@@ -107,7 +201,15 @@ it('shows the cards, the servers by role, the findings and the services', functi
     // The details panel of each server, then the findings and services.
     $page->assertSeeInOrder(['app-01.internal', '● nginx :443', '◆ shop.test', '→ db-01'])
         ->assertSeeInOrder(['mysqld listens on every address', 'MySQL 5.7 is out of support'])
-        ->assertSee(['sg-map-cy', 'data-elements=', '0.0.0.0 port 9000', '5.7.42', 'sg-map-exposed', 'wire:poll.60s'], false);
+        ->assertSee(['sg-map-cy', 'data-elements=', '0.0.0.0 port 9000', '5.7.42', 'sg-map-exposed', 'wire:poll.60s'], false)
+        // Findings, then services, grouped per server and collapsed: one <details> each, none
+        // open. The findings start with the worst server (db-01: critical), counted per severity.
+        ->assertSeeInOrder([
+            '<details class="sg-map-group">', 'db-01', '1 '.__('filament-scanner-guard::default.map.severities.critical'), '1 '.__('filament-scanner-guard::default.map.severities.high'),
+            '<details class="sg-map-group">', 'app-01.internal',
+            '<details class="sg-map-group">', 'app-01.internal', '<details class="sg-map-group">', 'db-01',
+        ], false)
+        ->assertDontSee('<details class="sg-map-group" open', false);
 });
 
 it('dims a stale server and says when its last snapshot arrived', function () {
