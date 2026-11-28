@@ -65,7 +65,7 @@ class ScannerGuardBanInfolist
                             ->badge()
                             ->color(fn (int $state): string => $state > 1 ? 'danger' : 'gray')
                             ->placeholder('—')
-                            ->visible(fn (): bool => ScannerGuardPlugin::escalationEnabled()),
+                            ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                         TextEntry::make('source')
                             ->label(__('filament-scanner-guard::default.table.source'))
                             ->badge()
@@ -82,6 +82,7 @@ class ScannerGuardBanInfolist
                             ->label(__('filament-scanner-guard::default.table.expires_at'))
                             ->dateTime(),
                     ]),
-            ]);
+            ])
+            ->columns(1);
     }
 }

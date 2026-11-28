@@ -58,6 +58,17 @@ it('shows offenses and filters repeat offenders with escalation on', function ()
     expect($stats[5]->getValue())->toBe(1);
 });
 
+it('shows the offenses agents and satellites send to the central app, escalation off', function () {
+    config()->set('scanner-guard.http.server.enabled', true);
+
+    $repeat = createBan(['offense' => 2, 'source' => 'vps-01']);
+
+    Livewire::test(ListScannerGuardBans::class)
+        ->assertTableColumnVisible('offense')
+        ->filterTable('repeat_offenders')
+        ->assertCanSeeTableRecords([$repeat]);
+});
+
 it('suggests the next escalation step when extending', function () {
     expect(ExtendBanAction::suggestedDuration(createBan(['offense' => 1])))->toBe(86400);
 
