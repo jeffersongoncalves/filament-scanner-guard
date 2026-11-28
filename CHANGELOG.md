@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.20.0 - 2026-11-28
+
+- **Diagnoses grouped per IP:** with laravel-scanner-guard 2.11.0 and its `create_scanner_guard_diagnosis_requests_table` migration, the Diagnoses page lists one row per request instead of one per server: requested at, IP, who asked, servers answered, servers that block it. The view lists each server's status, verdict and report. The Diagnose IP action records the panel user's name. Before that core or migration, the per-server list stays. (#98)
+
 ## 1.19.0 - 2026-11-28
 
 - Show the offense column, the repeat offenders filter and stat when the app receives forwarded bans (agents and satellites escalate on their own), not only with local escalation on (#95).
@@ -71,6 +75,7 @@ Same as 3.14.0, for Filament 3.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
