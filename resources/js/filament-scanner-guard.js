@@ -53,6 +53,8 @@ function sgStyle(p) {
         },
         { selector: 'node[type = "server"]', style: { shape: 'round-rectangle' } },
         { selector: 'node[type = "external"]', style: { shape: 'ellipse', 'border-style': 'dashed', color: p.muted, 'font-size': 11 } },
+        // Every Cloudflare address in one node (FleetMapPage::graphElements()).
+        { selector: 'node[type = "cloudflare"]', style: { shape: 'ellipse', 'border-color': '#f38020', 'border-width': 2.5, 'font-size': 11 } },
         { selector: 'node[severity = "critical"]', style: { 'border-color': p.critical, 'border-width': 3 } },
         { selector: 'node[severity = "high"], node[severity = "medium"]', style: { 'border-color': p.warning, 'border-width': 2.5 } },
         { selector: 'node[?stale]', style: { opacity: 0.5 } },
@@ -85,10 +87,21 @@ function sgStyle(p) {
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('scannerGuardFleetMap', () => ({
         selected: null,
+        edge: null,
         cy: null,
 
+        // Found in the DOM, not with $refs: Alpine runs init() before it reaches
+        // the children, and the $refs read here would stay empty for good.
+        graph() {
+            return this.$el.querySelector('[data-sg-graph]')
+        },
+
+        elementsNode() {
+            return this.$el.querySelector('[data-sg-elements]')
+        },
+
         async init() {
-            const box = this.$refs.cy
+            const box = this.graph()
             if (!box) {
                 return // no server yet
             }
@@ -100,22 +113,27 @@ document.addEventListener('alpine:init', () => {
                 style: sgStyle(sgPalette()),
                 minZoom: 0.2,
                 maxZoom: 2.5,
-                wheelSensitivity: 0.2,
                 boxSelectionEnabled: false,
             })
             this.cy.on('tap', 'node[type = "server"]', (event) => {
+                this.edge = null
                 this.selected = event.target.id()
+            })
+            // An edge's details: what it reaches and who uses it (text only, x-text).
+            this.cy.on('tap', 'edge', (event) => {
+                this.selected = null
+                this.edge = { ...event.target.data() }
             })
             this.layout(false)
 
             // The 60s poll re-renders the data, not the graph (wire:ignore).
-            new MutationObserver(() => this.update()).observe(this.$refs.elements, { attributes: true, attributeFilter: ['data-elements'] })
+            new MutationObserver(() => this.update()).observe(this.elementsNode(), { attributes: true, attributeFilter: ['data-elements'] })
             new MutationObserver(() => this.cy.style(sgStyle(sgPalette()))).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
             new ResizeObserver(() => this.cy.resize()).observe(box)
         },
 
         elements() {
-            return JSON.parse(this.$refs.elements.dataset.elements || '[]')
+            return JSON.parse(this.elementsNode()?.dataset.elements || '[]')
         },
 
         // Layers from the servers nothing points to (the apps) down to what they use.

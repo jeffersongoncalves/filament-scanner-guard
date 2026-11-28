@@ -257,6 +257,9 @@ return [
         'relayout' => '再配置',
         'hint' => 'スクロールで拡大縮小、ドラッグで移動。サーバーをタップすると詳細を表示します。',
         'depends_on' => '依存先',
+        'connection' => '接続',
+        'used_by' => '利用元',
+        'unknown' => '不明',
         'columns' => [
             'app' => 'アプリ',
             'worker' => 'ワーカー',

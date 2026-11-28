@@ -257,6 +257,9 @@ return [
         'relayout' => 'Yenidən düz',
         'hint' => 'Böyütmək üçün sürüşdürün, hərəkət etdirmək üçün dartın. Təfərrüatlar üçün serverə toxunun.',
         'depends_on' => 'Asılıdır',
+        'connection' => 'Bağlantı',
+        'used_by' => 'İstifadə edən',
+        'unknown' => 'Naməlum',
         'columns' => [
             'app' => 'Tətbiqlər',
             'worker' => 'Worker-lər',

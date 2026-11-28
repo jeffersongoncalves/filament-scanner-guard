@@ -31,6 +31,7 @@ use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
 use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Topology;
+use ReflectionClass;
 
 class ScannerGuardPlugin implements Plugin
 {
@@ -391,10 +392,8 @@ class ScannerGuardPlugin implements Plugin
      */
     public static function publicIps(string $source, ?string $stored): array
     {
-        $core = app(ScannerGuard::class);
-
-        return method_exists($core, 'agentPublicIps')
-            ? $core->agentPublicIps($source, $stored)
+        return (new ReflectionClass(ScannerGuard::class))->hasMethod('agentPublicIps')
+            ? app(ScannerGuard::class)->agentPublicIps($source, $stored)
             : ($stored !== null ? [$stored] : []);
     }
 
