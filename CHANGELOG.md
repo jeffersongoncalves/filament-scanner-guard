@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.19.0 - 2026-11-28
+
+- Show the offense column, the repeat offenders filter and stat when the app receives forwarded bans (agents and satellites escalate on their own), not only with local escalation on (#94).
+- The ban view schema is one column instead of Filament's default two.
+
 ## 2.18.0 - 2026-11-27
 
 - **OS and IP addresses on the Agents page:** two toggleable columns, filled by scanner-guard-agent 2.9.0+ (interface IPs, internal ones included). Requires laravel-scanner-guard 2.9.0 and its `add_host_to_scanner_guard_agents_table` migration; empty before. The public status page still never shows an IP. (#91)
@@ -66,6 +71,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
