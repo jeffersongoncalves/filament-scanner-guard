@@ -65,8 +65,12 @@ class UpdateAgentsAction extends Action
      */
     public static function latestRelease(): ?string
     {
-        $tag = Cache::get('filament-scanner-guard.agent-release')
-            ?? rescue(fn (): mixed => Http::timeout(3)->acceptJson()->get(static::RELEASES)->json('tag_name'), null, false);
+        $cached = Cache::get('filament-scanner-guard.agent-release');
+        if (is_string($cached)) {
+            return $cached; // kept an hour from when it was fetched, not renewed by reads
+        }
+
+        $tag = rescue(fn (): mixed => Http::timeout(3)->acceptJson()->get(static::RELEASES)->json('tag_name'), null, false);
 
         if (! is_string($tag) || ! preg_match(ScannerGuardAgent::RELEASE_VERSION, $tag)) {
             return null;

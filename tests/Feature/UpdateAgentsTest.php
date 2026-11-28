@@ -54,6 +54,16 @@ it('shows a pending update and a failed one', function () {
         ->assertSee(['→ 2.14.0', __('filament-scanner-guard::default.agent_update.failed'), 'checksum mismatch']);
 });
 
+it('keeps the latest release an hour from when it was fetched', function () {
+    Http::fake([UpdateAgentsAction::RELEASES => Http::sequence()->push(['tag_name' => '2.14.0'])->push(['tag_name' => '2.15.0'])]);
+
+    expect(UpdateAgentsAction::latestRelease())->toBe('2.14.0');
+    $this->travel(59)->minutes();
+    expect(UpdateAgentsAction::latestRelease())->toBe('2.14.0');
+    $this->travel(2)->minutes();
+    expect(UpdateAgentsAction::latestRelease())->toBe('2.15.0');
+});
+
 it('leaves the version empty when GitHub does not answer', function () {
     Http::fake([UpdateAgentsAction::RELEASES => Http::response('rate limited', 403)]);
 
