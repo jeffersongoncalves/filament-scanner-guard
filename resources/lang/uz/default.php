@@ -253,6 +253,10 @@ return [
         'version' => 'Versiya',
         'manager' => 'Boshqaruvchi',
         'exposed' => 'ochiq',
+        'fit' => 'Moslash',
+        'relayout' => 'Qayta joylash',
+        'hint' => 'Kattalashtirish uchun aylantiring, siljitish uchun torting. Tafsilotlar uchun serverga bosing.',
+        'depends_on' => 'Bog‘liq',
         'columns' => [
             'app' => 'Ilovalar',
             'worker' => 'Workerlar',
