@@ -29,6 +29,7 @@ use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentNginxRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
+use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Topology;
 
 class ScannerGuardPlugin implements Plugin
@@ -370,6 +371,31 @@ class ScannerGuardPlugin implements Plugin
     {
         return static::receivesHeartbeats()
             && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'public_ip'));
+    }
+
+    /**
+     * Agents also carry where their requests come from, apart from where they
+     * answer (core 2.15+, after its add_egress_ip migration ran).
+     */
+    public static function storesAgentEgressIp(): bool
+    {
+        return static::receivesHeartbeats()
+            && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'egress_ip'));
+    }
+
+    /**
+     * Every public IP a server answers on: core 2.16+ reads them from its
+     * inventory.public_ips (one or several); before, the one it stored.
+     *
+     * @return list<string>
+     */
+    public static function publicIps(string $source, ?string $stored): array
+    {
+        $core = app(ScannerGuard::class);
+
+        return method_exists($core, 'agentPublicIps')
+            ? $core->agentPublicIps($source, $stored)
+            : ($stored !== null ? [$stored] : []);
     }
 
     /**

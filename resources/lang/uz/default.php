@@ -299,6 +299,7 @@ return [
         'saved' => 'Saqlandi.',
         'no_group' => 'Guruhsiz',
         'public_ip' => 'Tashqi IP',
+        'egress_ip' => 'Chiqish IP',
         'all_groups' => 'Barcha guruhlar',
         'all_tags' => 'Barcha teglar',
     ],

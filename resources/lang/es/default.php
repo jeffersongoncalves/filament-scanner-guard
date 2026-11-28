@@ -299,6 +299,7 @@ return [
         'saved' => 'Guardado.',
         'no_group' => 'Sin grupo',
         'public_ip' => 'IP pública',
+        'egress_ip' => 'IP de salida',
         'all_groups' => 'Todos los grupos',
         'all_tags' => 'Todas las etiquetas',
     ],

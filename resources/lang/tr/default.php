@@ -299,6 +299,7 @@ return [
         'saved' => 'Kaydedildi.',
         'no_group' => 'Grupsuz',
         'public_ip' => 'Genel IP',
+        'egress_ip' => 'Çıkış IP',
         'all_groups' => 'Tüm gruplar',
         'all_tags' => 'Tüm etiketler',
     ],
