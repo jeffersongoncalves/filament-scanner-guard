@@ -172,8 +172,13 @@ it('shows the cards, the servers by role, the findings and the services', functi
     $page->assertSeeInOrder(['app-01.internal', '● nginx :443', '◆ shop.test', '→ db-01'])
         ->assertSeeInOrder(['mysqld listens on every address', 'MySQL 5.7 is out of support'])
         ->assertSee(['sg-map-cy', 'data-elements=', '0.0.0.0 port 9000', '5.7.42', 'sg-map-exposed', 'wire:poll.60s'], false)
-        // Services grouped per server, collapsed: one <details> each, none open.
-        ->assertSeeInOrder(['<details class="sg-map-group">', 'app-01.internal', '<details class="sg-map-group">', 'db-01'], false)
+        // Findings, then services, grouped per server and collapsed: one <details> each, none
+        // open. The findings start with the worst server (db-01: critical), counted per severity.
+        ->assertSeeInOrder([
+            '<details class="sg-map-group">', 'db-01', '1 '.__('filament-scanner-guard::default.map.severities.critical'), '1 '.__('filament-scanner-guard::default.map.severities.high'),
+            '<details class="sg-map-group">', 'app-01.internal',
+            '<details class="sg-map-group">', 'app-01.internal', '<details class="sg-map-group">', 'db-01',
+        ], false)
         ->assertDontSee('<details class="sg-map-group" open', false);
 });
 
