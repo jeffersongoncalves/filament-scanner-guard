@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'Offene Dienste',
         'severe_findings' => 'Schwere Befunde',
         'topology' => 'Topologie',
-        'no_servers' => 'Noch kein Server hat einen Snapshot gesendet (scanner-guard-agent 2.11+).',
+        'no_servers' => 'Noch kein Server hat einen Snapshot gesendet (scanner-guard-agent 2.13+).',
         'stale' => 'Kein Snapshot seit :time',
         'itself' => 'sich selbst',
         'close' => 'Schließen',

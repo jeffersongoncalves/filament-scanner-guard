@@ -189,7 +189,7 @@ Each agent (2.8.0+) answers within a pull; the list refreshes every 10 seconds a
 
 ### Fleet map (central app, core 2.12+)
 
-With agents 2.11.0+ sending server snapshots, the **Fleet map** page (`{panel path}/scanner-guard-map`) draws the fleet from the core's inventory. Run its `add_inventory_to_scanner_guard_agents` and `create_scanner_guard_inventory_tables` migrations and keep a queue worker running; with `http.server.enabled` the page shows up.
+With agents 2.13.0+ sending server snapshots, the **Fleet map** page (`{panel path}/scanner-guard-map`) draws the fleet from the core's inventory. Run its `add_inventory_to_scanner_guard_agents` and `create_scanner_guard_inventory_tables` migrations and keep a queue worker running; with `http.server.enabled` the page shows up.
 
 - **Cards**: servers, systems, exposed services (bound to every address outside 80/443) and severe findings (critical and high), in red when above zero.
 - **Topology**: servers in columns by role (app and legacy, workers, databases, then the external IPs they depend on), each card holding its services (●) and systems (◆), with an edge per dependency labeled `kind :port · N` (N: the systems behind it). A red border marks a critical finding, orange a high or medium one; a stale server (no snapshot for 3 intervals) is dimmed with the time of its last one. Click or tap a server for its metrics, collection time and findings. Below 720px the graph becomes stacked cards, each listing its `→ destination`s.

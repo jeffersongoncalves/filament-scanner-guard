@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'Ochiq xizmatlar',
         'severe_findings' => 'Jiddiy topilmalar',
         'topology' => 'Topologiya',
-        'no_servers' => 'Hali hech bir server snapshot yubormagan (scanner-guard-agent 2.11+).',
+        'no_servers' => 'Hali hech bir server snapshot yubormagan (scanner-guard-agent 2.13+).',
         'stale' => ':time dan beri snapshot yo‘q',
         'itself' => 'o‘zi',
         'close' => 'Yopish',

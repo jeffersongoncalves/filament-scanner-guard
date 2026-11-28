@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'Відкриті сервіси',
         'severe_findings' => 'Серйозні проблеми',
         'topology' => 'Топологія',
-        'no_servers' => 'Жоден сервер ще не надіслав знімок (scanner-guard-agent 2.11+).',
+        'no_servers' => 'Жоден сервер ще не надіслав знімок (scanner-guard-agent 2.13+).',
         'stale' => 'Немає знімка з :time',
         'itself' => 'сам себе',
         'close' => 'Закрити',

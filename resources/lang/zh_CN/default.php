@@ -233,7 +233,7 @@ return [
         'exposed_services' => '暴露的服务',
         'severe_findings' => '严重问题',
         'topology' => '拓扑',
-        'no_servers' => '还没有服务器发送快照（scanner-guard-agent 2.11+）。',
+        'no_servers' => '还没有服务器发送快照（scanner-guard-agent 2.13+）。',
         'stale' => '自 :time 起没有快照',
         'itself' => '自身',
         'close' => '关闭',

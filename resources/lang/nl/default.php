@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'Blootgestelde diensten',
         'severe_findings' => 'Ernstige bevindingen',
         'topology' => 'Topologie',
-        'no_servers' => 'Nog geen server heeft een snapshot gestuurd (scanner-guard-agent 2.11+).',
+        'no_servers' => 'Nog geen server heeft een snapshot gestuurd (scanner-guard-agent 2.13+).',
         'stale' => 'Geen snapshot sinds :time',
         'itself' => 'zichzelf',
         'close' => 'Sluiten',

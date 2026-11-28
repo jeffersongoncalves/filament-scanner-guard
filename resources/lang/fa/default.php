@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'سرویس‌های در معرض',
         'severe_findings' => 'یافته‌های جدی',
         'topology' => 'توپولوژی',
-        'no_servers' => 'هنوز هیچ سروری اسنپ‌شات نفرستاده است (scanner-guard-agent 2.11+).',
+        'no_servers' => 'هنوز هیچ سروری اسنپ‌شات نفرستاده است (scanner-guard-agent 2.13+).',
         'stale' => 'بدون اسنپ‌شات از :time',
         'itself' => 'خودش',
         'close' => 'بستن',

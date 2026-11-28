@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'खुली सेवाएँ',
         'severe_findings' => 'गंभीर निष्कर्ष',
         'topology' => 'टोपोलॉजी',
-        'no_servers' => 'अभी तक किसी सर्वर ने स्नैपशॉट नहीं भेजा (scanner-guard-agent 2.11+).',
+        'no_servers' => 'अभी तक किसी सर्वर ने स्नैपशॉट नहीं भेजा (scanner-guard-agent 2.13+).',
         'stale' => ':time से कोई स्नैपशॉट नहीं',
         'itself' => 'स्वयं',
         'close' => 'बंद करें',

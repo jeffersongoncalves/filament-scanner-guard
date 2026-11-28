@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'الخدمات المكشوفة',
         'severe_findings' => 'النتائج الخطيرة',
         'topology' => 'الطوبولوجيا',
-        'no_servers' => 'لم يرسل أي خادم لقطة بعد (scanner-guard-agent 2.11+).',
+        'no_servers' => 'لم يرسل أي خادم لقطة بعد (scanner-guard-agent 2.13+).',
         'stale' => 'لا توجد لقطة منذ :time',
         'itself' => 'نفسه',
         'close' => 'إغلاق',

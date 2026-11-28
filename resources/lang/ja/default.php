@@ -233,7 +233,7 @@ return [
         'exposed_services' => '公開されたサービス',
         'severe_findings' => '重大な検出事項',
         'topology' => 'トポロジー',
-        'no_servers' => 'まだスナップショットを送信したサーバーはありません (scanner-guard-agent 2.11+)。',
+        'no_servers' => 'まだスナップショットを送信したサーバーはありません (scanner-guard-agent 2.13+)。',
         'stale' => ':time 以降スナップショットなし',
         'itself' => '自身',
         'close' => '閉じる',

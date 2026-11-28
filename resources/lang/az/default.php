@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'Açıq xidmətlər',
         'severe_findings' => 'Ciddi tapıntılar',
         'topology' => 'Topologiya',
-        'no_servers' => 'Hələ heç bir server snapshot göndərməyib (scanner-guard-agent 2.11+).',
+        'no_servers' => 'Hələ heç bir server snapshot göndərməyib (scanner-guard-agent 2.13+).',
         'stale' => ':time vaxtından bəri snapshot yoxdur',
         'itself' => 'özü',
         'close' => 'Bağla',

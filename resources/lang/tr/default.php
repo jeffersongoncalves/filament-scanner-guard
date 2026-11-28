@@ -233,7 +233,7 @@ return [
         'exposed_services' => 'Açık servisler',
         'severe_findings' => 'Ciddi bulgular',
         'topology' => 'Topoloji',
-        'no_servers' => 'Henüz hiçbir sunucu anlık görüntü göndermedi (scanner-guard-agent 2.11+).',
+        'no_servers' => 'Henüz hiçbir sunucu anlık görüntü göndermedi (scanner-guard-agent 2.13+).',
         'stale' => ':time zamanından beri anlık görüntü yok',
         'itself' => 'kendisi',
         'close' => 'Kapat',
