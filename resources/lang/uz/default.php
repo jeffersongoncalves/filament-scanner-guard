@@ -257,6 +257,9 @@ return [
         'relayout' => 'Qayta joylash',
         'hint' => 'Kattalashtirish uchun aylantiring, siljitish uchun torting. Tafsilotlar uchun serverga bosing.',
         'depends_on' => 'Bog‘liq',
+        'connection' => 'Ulanish',
+        'used_by' => 'Foydalanuvchi',
+        'unknown' => 'Noma’lum',
         'columns' => [
             'app' => 'Ilovalar',
             'worker' => 'Workerlar',

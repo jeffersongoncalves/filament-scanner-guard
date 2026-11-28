@@ -100,6 +100,11 @@
     border-radius: 999px;
 }
 
+.sg-map-swatch-cloudflare {
+    border-style: solid;
+    border-color: #f38020;
+}
+
 .sg-map-column-title {
     font-size: 0.75rem;
     font-weight: 600;
@@ -190,6 +195,46 @@
 
 .dark .sg-map-finding {
     border-color: var(--gray-700);
+}
+
+/* Services: one collapsed <details> per server */
+.sg-map-group {
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.dark .sg-map-group {
+    border-color: var(--gray-700);
+}
+
+.sg-map-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.25rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.sg-map-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sg-map-group > summary::before {
+    content: '▸';
+    color: var(--gray-500);
+    transition: transform 0.15s;
+}
+
+.sg-map-group[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.sg-map-group-name {
+    font-weight: 600;
+}
+
+.sg-map-group .sg-map-table-wrap {
+    padding-bottom: 0.75rem;
 }
 
 /* Tables */

@@ -257,6 +257,9 @@ return [
         'relayout' => 'Neu anordnen',
         'hint' => 'Scrollen zum Zoomen, ziehen zum Verschieben. Server antippen für Details.',
         'depends_on' => 'Hängt ab von',
+        'connection' => 'Verbindung',
+        'used_by' => 'Genutzt von',
+        'unknown' => 'Unbekannt',
         'columns' => [
             'app' => 'Anwendungen',
             'worker' => 'Worker',
