@@ -11,6 +11,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Topology;
 use Livewire\Attributes\Url;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * The fleet map (core 2.12+): the servers that send snapshots in columns by
@@ -79,6 +80,9 @@ class FleetMapPage extends Page
         $label = [];
         foreach ($map['nodes'] as $node) {
             $label[$node['id']] = $node['hostname'] ?? $node['ip'] ?? $node['id'];
+            if ($node['type'] !== 'server' && static::isCloudflare($node['ip'] ?? null)) {
+                $label[$node['id']] = 'Cloudflare · '.$node['ip'];
+            }
         }
 
         $outgoing = [];
@@ -208,7 +212,30 @@ class FleetMapPage extends Page
     {
         $elements = [];
 
+        // Every Cloudflare address is one node: they are its edge, shared by
+        // thousands of sites, not servers of their own.
+        $cloudflare = [];
         foreach ($map['nodes'] as $node) {
+            if ($node['type'] !== 'server' && static::isCloudflare($node['ip'] ?? null)) {
+                $cloudflare[$node['id']] = $node['ip'];
+            }
+        }
+        $target = fn (string $id): string => isset($cloudflare[$id]) ? static::CLOUDFLARE_NODE : $id;
+
+        if ($cloudflare !== []) {
+            $elements[] = ['group' => 'nodes', 'data' => [
+                'id' => static::CLOUDFLARE_NODE,
+                'label' => "Cloudflare\n".count($cloudflare).' IP'.(count($cloudflare) > 1 ? 's' : ''),
+                'type' => 'cloudflare',
+                'severity' => null,
+                'stale' => false,
+            ]];
+        }
+
+        foreach ($map['nodes'] as $node) {
+            if (isset($cloudflare[$node['id']])) {
+                continue;
+            }
             $server = $node['type'] === 'server';
             $sub = $server
                 ? implode(' · ', array_filter([$node['ip'] ?? null, $node['role'] ?? null]))
@@ -226,23 +253,48 @@ class FleetMapPage extends Page
             ]];
         }
 
+        $edges = [];
         foreach ($map['edges'] as $edge) {
             if ($edge['from'] === $edge['to'] || ! isset($label[$edge['from']], $label[$edge['to']])) {
                 continue;
             }
 
             $kind = $edge['kind'] ?? 'tcp';
+            $to = $target($edge['to']);
+            // Topology groups edges by these four: stable across polls. Several Cloudflare
+            // addresses on the same kind and port add up into one arrow.
+            $id = $edge['from'].'>'.$to.':'.$kind.':'.$edge['port'];
+            $edges[$id] ??= ['source' => $edge['from'], 'target' => $to, 'kind' => $kind, 'port' => $edge['port'], 'weight' => 0];
+            $edges[$id]['weight'] += (int) $edge['systems_count'];
+        }
+
+        foreach ($edges as $id => $edge) {
             $elements[] = ['group' => 'edges', 'data' => [
-                // Topology groups edges by these four: stable across polls.
-                'id' => $edge['from'].'>'.$edge['to'].':'.$kind.':'.$edge['port'],
-                'source' => $edge['from'],
-                'target' => $edge['to'],
-                'kind' => $kind,
-                'label' => $kind.' :'.$edge['port'].' · '.$edge['systems_count'],
-                'weight' => (int) $edge['systems_count'],
+                'id' => $id,
+                'source' => $edge['source'],
+                'target' => $edge['target'],
+                'kind' => $edge['kind'],
+                'label' => $edge['kind'].' :'.$edge['port'].' · '.$edge['weight'],
+                'weight' => $edge['weight'],
             ]];
         }
 
         return $elements;
+    }
+
+    public const CLOUDFLARE_NODE = 'external:cloudflare';
+
+    /** https://www.cloudflare.com/ips/ */
+    public const CLOUDFLARE_RANGES = [
+        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+        '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
+        '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+        '2a06:98c0::/29', '2c0f:f248::/32',
+    ];
+
+    public static function isCloudflare(?string $ip): bool
+    {
+        return $ip !== null && filter_var($ip, FILTER_VALIDATE_IP) !== false && IpUtils::checkIp($ip, static::CLOUDFLARE_RANGES);
     }
 }

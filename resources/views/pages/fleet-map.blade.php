@@ -70,6 +70,7 @@
                     <span><i class="sg-map-swatch sg-map-swatch-critical"></i>{{ $t('severities.critical') }}</span>
                     <span><i class="sg-map-swatch sg-map-swatch-high"></i>{{ $t('severities.high') }} / {{ $t('severities.medium') }}</span>
                     <span><i class="sg-map-swatch sg-map-swatch-external"></i>{{ $t('columns.external') }}</span>
+                    <span><i class="sg-map-swatch sg-map-swatch-external sg-map-swatch-cloudflare"></i>Cloudflare</span>
                 </div>
             @endif
         </x-filament::section>
@@ -224,37 +225,48 @@
             @if ($services === [])
                 <p class="sg-map-muted">{{ $t('no_services') }}</p>
             @else
-                <div class="sg-map-table-wrap">
-                    <table class="sg-map-table">
-                        <thead>
-                            <tr>
-                                <th>{{ $t('server') }}</th>
-                                <th>{{ $t('service') }}</th>
-                                <th>{{ $t('port') }}</th>
-                                <th>{{ $t('bind') }}</th>
-                                <th>{{ $t('version') }}</th>
-                                <th>{{ $t('manager') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($services as $service)
-                                <tr>
-                                    <td>{{ $service['server'] }}</td>
-                                    <td>{{ $service['name'] }}</td>
-                                    <td>{{ $service['port'] ?? '—' }}</td>
-                                    <td @class(['sg-map-exposed' => $service['exposed']])>
-                                        {{ $service['bind'] ?? '—' }}
-                                        @if ($service['exposed'])
-                                            <x-filament::badge color="danger" size="sm">{{ $t('exposed') }}</x-filament::badge>
-                                        @endif
-                                    </td>
-                                    <td>{{ $service['version'] ?: '—' }}</td>
-                                    <td>{{ $service['manager'] ?: '—' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                {{-- One collapsed group per server; its exposed services counted in the summary. --}}
+                @foreach (collect($services)->groupBy('server') as $server => $serverServices)
+                    @php($exposedCount = $serverServices->where('exposed', true)->count())
+                    <details class="sg-map-group">
+                        <summary>
+                            <span class="sg-map-group-name">{{ $server }}</span>
+                            <span class="sg-map-muted">{{ $serverServices->count() }}</span>
+                            @if ($exposedCount > 0)
+                                <x-filament::badge color="danger" size="sm">{{ $exposedCount }} {{ $t('exposed') }}</x-filament::badge>
+                            @endif
+                        </summary>
+                        <div class="sg-map-table-wrap">
+                            <table class="sg-map-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{ $t('service') }}</th>
+                                        <th>{{ $t('port') }}</th>
+                                        <th>{{ $t('bind') }}</th>
+                                        <th>{{ $t('version') }}</th>
+                                        <th>{{ $t('manager') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($serverServices as $service)
+                                        <tr>
+                                            <td>{{ $service['name'] }}</td>
+                                            <td>{{ $service['port'] ?? '—' }}</td>
+                                            <td @class(['sg-map-exposed' => $service['exposed']])>
+                                                {{ $service['bind'] ?? '—' }}
+                                                @if ($service['exposed'])
+                                                    <x-filament::badge color="danger" size="sm">{{ $t('exposed') }}</x-filament::badge>
+                                                @endif
+                                            </td>
+                                            <td>{{ $service['version'] ?: '—' }}</td>
+                                            <td>{{ $service['manager'] ?: '—' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                @endforeach
             @endif
         </x-filament::section>
     </div>
