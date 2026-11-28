@@ -5,7 +5,7 @@
 @endphp
 
 <x-filament-panels::page>
-    <div class="sg-map" wire:poll.60s x-data="scannerGuardFleetMap" x-on:keydown.escape.window="selected = null">
+    <div class="sg-map" wire:poll.60s x-data="scannerGuardFleetMap" x-on:keydown.escape.window="selected = null; edge = null">
         {{-- Cards --}}
         <div class="sg-map-stats">
             @foreach (['servers', 'systems', 'exposed_services', 'severe_findings'] as $key)
@@ -189,6 +189,38 @@
                 </div>
             @endforeach
         @endforeach
+
+        {{-- Details panel of the edge tapped: what it reaches and who uses it (all text, x-text) --}}
+        <div x-show="edge" x-cloak>
+            <div class="sg-map-panel-backdrop" x-on:click="edge = null"></div>
+            <aside class="sg-map-panel" role="dialog" aria-modal="true" :aria-label="edge ? edge.from + ' → ' + edge.to : ''">
+                <div class="sg-map-panel-head">
+                    <span x-text="edge ? edge.from + ' → ' + edge.to : ''"></span>
+                    <x-filament::icon-button icon="heroicon-o-x-mark" color="gray" :label="$t('close')" x-on:click="edge = null" />
+                </div>
+
+                <div class="sg-map-metrics">
+                    <div>
+                        <div class="sg-map-muted">{{ $t('connection') }}</div>
+                        <div class="sg-map-metric-value" x-text="edge ? (edge.what || {{ \Illuminate\Support\Js::from($t('unknown')) }}) : ''"></div>
+                    </div>
+                    <div>
+                        <div class="sg-map-muted">{{ $t('port') }}</div>
+                        <div class="sg-map-metric-value" x-text="edge ? edge.kind + ' :' + edge.port : ''"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sg-map-column-title">{{ $t('used_by') }}</div>
+                    <ul class="sg-map-items">
+                        <template x-for="system in (edge ? edge.systems : [])" :key="system">
+                            <li x-text="'◆ ' + system"></li>
+                        </template>
+                    </ul>
+                    <p class="sg-map-muted" x-show="edge && edge.systems.length === 0" x-text="edge ? edge.weight + ' ×' : ''"></p>
+                </div>
+            </aside>
+        </div>
 
         {{-- Findings --}}
         <x-filament::section :heading="$t('findings')">

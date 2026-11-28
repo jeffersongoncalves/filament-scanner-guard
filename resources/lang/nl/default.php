@@ -257,6 +257,9 @@ return [
         'relayout' => 'Opnieuw schikken',
         'hint' => 'Scroll om te zoomen, sleep om te verplaatsen. Tik op een server voor details.',
         'depends_on' => 'Hangt af van',
+        'connection' => 'Verbinding',
+        'used_by' => 'Gebruikt door',
+        'unknown' => 'Onbekend',
         'columns' => [
             'app' => 'Applicaties',
             'worker' => 'Workers',

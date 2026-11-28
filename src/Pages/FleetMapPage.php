@@ -253,6 +253,16 @@ class FleetMapPage extends Page
             ]];
         }
 
+        // What listens on each port of our own servers: names what an edge reaches there.
+        $listening = [];
+        foreach ($map['nodes'] as $node) {
+            foreach ($node['services'] as $service) {
+                if (($service['port'] ?? null) !== null) {
+                    $listening[$node['id']][(int) $service['port']] ??= trim($service['name'].' '.($service['version'] ?? ''));
+                }
+            }
+        }
+
         $edges = [];
         foreach ($map['edges'] as $edge) {
             if ($edge['from'] === $edge['to'] || ! isset($label[$edge['from']], $label[$edge['to']])) {
@@ -264,23 +274,57 @@ class FleetMapPage extends Page
             // Topology groups edges by these four: stable across polls. Several Cloudflare
             // addresses on the same kind and port add up into one arrow.
             $id = $edge['from'].'>'.$to.':'.$kind.':'.$edge['port'];
-            $edges[$id] ??= ['source' => $edge['from'], 'target' => $to, 'kind' => $kind, 'port' => $edge['port'], 'weight' => 0];
+            $edges[$id] ??= [
+                'source' => $edge['from'],
+                'target' => $to,
+                'kind' => $kind,
+                'port' => (int) $edge['port'],
+                // The service seen there, else the kind the agent read from the site's config
+                // (a MySQL on any port), else the usual service of a plain tcp port.
+                'what' => $listening[$edge['to']][(int) $edge['port']]
+                    ?? ($kind === 'tcp' ? static::PORTS[(int) $edge['port']] ?? null : static::KINDS[$kind] ?? $kind),
+                'weight' => 0,
+                'systems' => [],
+            ];
             $edges[$id]['weight'] += (int) $edge['systems_count'];
+            // Core 2.16+: the sites and processes that use it.
+            $edges[$id]['systems'] = array_values(array_unique([...$edges[$id]['systems'], ...($edge['systems'] ?? [])]));
         }
 
         foreach ($edges as $id => $edge) {
+            // A plain tcp edge says what it reaches when that is known (sshd, SMTP...).
+            $name = $edge['kind'] === 'tcp' && $edge['what'] !== null ? strtok($edge['what'], ' ') : $edge['kind'];
+
             $elements[] = ['group' => 'edges', 'data' => [
                 'id' => $id,
                 'source' => $edge['source'],
                 'target' => $edge['target'],
                 'kind' => $edge['kind'],
-                'label' => $edge['kind'].' :'.$edge['port'].' · '.$edge['weight'],
+                'label' => $name.' :'.$edge['port'].' · '.$edge['weight'],
                 'weight' => $edge['weight'],
+                // For the edge's details (a tap on it); shown as text.
+                'from' => $label[$edge['source']] ?? $edge['source'],
+                'to' => $edge['target'] === static::CLOUDFLARE_NODE ? 'Cloudflare' : ($label[$edge['target']] ?? $edge['target']),
+                'port' => $edge['port'],
+                'what' => $edge['what'],
+                'systems' => $edge['systems'],
             ]];
         }
 
         return $elements;
     }
+
+    /** The kinds of dependency the agent reads from a site's config, on whatever port. */
+    public const KINDS = ['mysql' => 'MySQL', 'pgsql' => 'PostgreSQL', 'redis' => 'Redis', 'http' => 'HTTP'];
+
+    /** What usually listens on a port, for a plain tcp edge to a server that doesn't say. */
+    public const PORTS = [
+        21 => 'FTP', 22 => 'SSH', 25 => 'SMTP', 53 => 'DNS', 80 => 'HTTP', 110 => 'POP3', 143 => 'IMAP',
+        443 => 'HTTPS', 465 => 'SMTPS', 587 => 'SMTP (submission)', 993 => 'IMAPS', 995 => 'POP3S',
+        1433 => 'SQL Server', 1521 => 'Oracle', 2049 => 'NFS', 2222 => 'SSH', 3306 => 'MySQL', 3389 => 'RDP',
+        5432 => 'PostgreSQL', 5672 => 'RabbitMQ', 6379 => 'Redis', 8080 => 'HTTP', 8443 => 'HTTPS',
+        9000 => 'PHP-FPM', 9200 => 'Elasticsearch', 11211 => 'Memcached', 27017 => 'MongoDB',
+    ];
 
     public const CLOUDFLARE_NODE = 'external:cloudflare';
 

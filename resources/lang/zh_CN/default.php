@@ -257,6 +257,9 @@ return [
         'relayout' => '重新排列',
         'hint' => '滚动缩放，拖动移动。点击服务器查看详情。',
         'depends_on' => '依赖于',
+        'connection' => '连接',
+        'used_by' => '使用者',
+        'unknown' => '未知',
         'columns' => [
             'app' => '应用',
             'worker' => 'Worker',
