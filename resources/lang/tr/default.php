@@ -253,6 +253,10 @@ return [
         'version' => 'Sürüm',
         'manager' => 'Yönetici',
         'exposed' => 'açık',
+        'fit' => 'Sığdır',
+        'relayout' => 'Yeniden düzenle',
+        'hint' => 'Yakınlaştırmak için kaydırın, taşımak için sürükleyin. Ayrıntılar için bir sunucuya dokunun.',
+        'depends_on' => 'Bağımlı olduğu',
         'columns' => [
             'app' => 'Uygulamalar',
             'worker' => 'Worker’lar',

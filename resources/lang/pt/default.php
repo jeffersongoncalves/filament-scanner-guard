@@ -253,6 +253,10 @@ return [
         'version' => 'Versão',
         'manager' => 'Gestor',
         'exposed' => 'exposto',
+        'fit' => 'Ajustar',
+        'relayout' => 'Reorganizar',
+        'hint' => 'Deslize para fazer zoom, arraste para mover. Toque num servidor para ver os detalhes.',
+        'depends_on' => 'Depende de',
         'columns' => [
             'app' => 'Aplicações',
             'worker' => 'Workers',

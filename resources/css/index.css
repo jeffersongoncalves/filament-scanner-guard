@@ -46,56 +46,58 @@
     color: var(--danger-600);
 }
 
-/* Topology */
-.sg-map-graph {
-    position: relative;
-    overflow-x: auto;
-}
-
-.sg-map-edges {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: visible;
-}
-
-.sg-map-edge {
-    fill: none;
-    stroke: var(--gray-400);
-    stroke-width: 1.5;
-}
-
-.sg-map-edge-label {
-    font-size: 0.6875rem;
-    fill: var(--gray-600);
-    paint-order: stroke;
-    stroke: var(--gray-50);
-    stroke-width: 4px;
-}
-
-.dark .sg-map-edge {
-    stroke: var(--gray-600);
-}
-
-.dark .sg-map-edge-label {
-    fill: var(--gray-300);
-    stroke: var(--gray-900);
-}
-
-.sg-map-columns {
-    position: relative;
+/* Topology: a Cytoscape.js graph (resources/js/filament-scanner-guard.js) */
+.sg-map-cy-toolbar {
     display: flex;
-    gap: 6rem;
-    align-items: flex-start;
-    min-width: min-content;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
-.sg-map-column {
+.sg-map-cy {
+    height: 36rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.75rem;
+    background: var(--gray-50);
+    touch-action: none;
+}
+
+.dark .sg-map-cy {
+    border-color: var(--gray-700);
+    background: var(--gray-950);
+}
+
+.sg-map-legend {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 1rem;
-    width: 17rem;
-    flex-shrink: 0;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.sg-map-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline-end: 0.25rem;
+    vertical-align: -0.125rem;
+    border: 2px solid var(--gray-300);
+    border-radius: 0.1875rem;
+}
+
+.sg-map-swatch-critical {
+    border-color: var(--danger-500);
+}
+
+.sg-map-swatch-high {
+    border-color: var(--warning-500);
+}
+
+.sg-map-swatch-external {
+    border-style: dashed;
+    border-radius: 999px;
 }
 
 .sg-map-column-title {
@@ -104,61 +106,6 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--gray-500);
-}
-
-/* A server: the parent node, its services and systems inside */
-.sg-map-node {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.75rem;
-    text-align: start;
-    border: 2px solid var(--gray-200);
-    border-radius: 0.75rem;
-    background: white;
-    color: inherit;
-    cursor: pointer;
-}
-
-.sg-map-node:focus-visible {
-    outline: 2px solid var(--primary-500);
-    outline-offset: 2px;
-}
-
-.dark .sg-map-node {
-    border-color: var(--gray-700);
-    background: var(--gray-900);
-}
-
-.sg-map-node.sg-map-critical,
-.dark .sg-map-node.sg-map-critical {
-    border-color: var(--danger-500);
-}
-
-.sg-map-node.sg-map-high,
-.sg-map-node.sg-map-medium,
-.dark .sg-map-node.sg-map-high,
-.dark .sg-map-node.sg-map-medium {
-    border-color: var(--warning-500);
-}
-
-.sg-map-node.sg-map-stale {
-    opacity: 0.55;
-}
-
-.sg-map-node.sg-map-external {
-    border-style: dashed;
-    cursor: default;
-}
-
-.sg-map-node-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
 }
 
 .sg-map-items {
@@ -183,11 +130,6 @@
 .dark .sg-map-exposed,
 .dark .sg-map-stat-alert .sg-map-stat-value {
     color: var(--danger-400);
-}
-
-/* "-> destination" lists: the edges, on small screens only */
-.sg-map-outgoing {
-    display: none;
 }
 
 /* Details panel */
@@ -284,23 +226,9 @@
     overflow-wrap: anywhere;
 }
 
-/* Below 720px: no graph, the servers stacked, each with its destinations */
+/* Below 720px: a taller graph, the toolbar hint on its own line */
 @media (max-width: 720px) {
-    .sg-map-edges {
-        display: none;
-    }
-
-    .sg-map-columns {
-        flex-direction: column;
-        gap: 1.5rem;
-        min-width: 0;
-    }
-
-    .sg-map-column {
-        width: 100%;
-    }
-
-    .sg-map-outgoing {
-        display: flex;
+    .sg-map-cy {
+        height: 70vh;
     }
 }
