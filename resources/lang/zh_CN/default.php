@@ -284,6 +284,11 @@ return [
         'failed' => '更新失败',
     ],
     'agent_labels' => [
+        'keep_group' => '留空则保留每个代理的分组。',
+        'clear_group' => '移除分组',
+        'add_tags' => '添加标签',
+        'remove_tags' => '移除标签',
+        'bulk_saved' => '已更新 :count 个代理。|已更新 :count 个代理。',
         'edit' => '分组和标签',
         'group' => '分组',
         'tags' => '标签',
