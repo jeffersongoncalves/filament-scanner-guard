@@ -102,6 +102,8 @@ class FleetMapPage extends Page
             $node['label'] = $label[$node['id']];
             $node['outgoing'] = $outgoing[$node['id']] ?? [];
             $node['findings'] = $findings[$node['id']] ?? [];
+            $node['listening'] = static::listening($node['services']);
+            $node['systems'] = static::withSites($node['systems']);
             $node['collected'] = $node['collected_at'] !== null
                 ? Carbon::parse($node['collected_at'])->setTimezone(config('app.timezone'))
                 : null;
@@ -133,6 +135,67 @@ class FleetMapPage extends Page
     }
 
     /**
+     * A server's services once per name and port: one listening on IPv4 and
+     * IPv6 (0.0.0.0 and ::) is two rows from the agent but one service.
+     * Exposed when any of its binds is.
+     *
+     * @param  list<array<string, mixed>>  $services
+     * @return list<array<string, mixed>>
+     */
+    public static function listening(array $services): array
+    {
+        $unique = [];
+        foreach ($services as $service) {
+            $key = $service['name'].'|'.($service['port'] ?? '');
+            if (isset($unique[$key])) {
+                $unique[$key]['exposed'] = $unique[$key]['exposed'] || $service['exposed'];
+            } else {
+                $unique[$key] = $service;
+            }
+        }
+
+        return array_values($unique);
+    }
+
+    /**
+     * Names the site a worker (a supervisor program: queue, horizon, artisan)
+     * belongs to, from its folder: the domain of the site in the same project
+     * folder on that server, or else the folder's name. Sites keep theirs.
+     *
+     * @param  list<array<string, mixed>>  $systems
+     * @return list<array<string, mixed>>
+     */
+    public static function withSites(array $systems): array
+    {
+        $domains = [];
+        foreach ($systems as $system) {
+            if (($system['domain'] ?? null) !== null && ($system['root'] ?? null) !== null) {
+                $domains[static::projectDir($system['root'])] ??= $system['domain'];
+            }
+        }
+
+        foreach ($systems as $i => $system) {
+            if (($system['domain'] ?? null) === null && ($system['root'] ?? null) !== null) {
+                $dir = static::projectDir($system['root']);
+                $systems[$i]['site'] = $domains[$dir] ?? (basename($dir) ?: $system['root']);
+            }
+        }
+
+        return $systems;
+    }
+
+    /**
+     * A site or worker folder without its deploy parts: /home/forge/x/current/public
+     * and /home/forge/x/releases/123 are /home/forge/x.
+     */
+    public static function projectDir(string $root): string
+    {
+        $dir = rtrim(str_replace('\\', '/', $root), '/');
+
+        return (string) preg_replace('#(/releases/[^/]+|/current|/public)+$#', '', $dir);
+    }
+
+    /**
      * The map as Cytoscape.js elements: a node per server or external IP, an
      * edge per dependency between two of them (a server's own services stay
      * in its details). Plain data, drawn as text by the graph.
@@ -151,7 +214,7 @@ class FleetMapPage extends Page
                 ? implode(' · ', array_filter([$node['ip'] ?? null, $node['role'] ?? null]))
                 : null;
             $counts = $server
-                ? trim(($node['services'] !== [] ? '● '.count($node['services']).'  ' : '').($node['systems'] !== [] ? '◆ '.count($node['systems']) : ''))
+                ? trim(($node['services'] !== [] ? '● '.count(static::listening($node['services'])).'  ' : '').($node['systems'] !== [] ? '◆ '.count($node['systems']) : ''))
                 : '';
 
             $elements[] = ['group' => 'nodes', 'data' => [

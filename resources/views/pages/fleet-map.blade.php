@@ -132,11 +132,11 @@
                             <div class="sg-map-muted">{{ $t('stale', ['time' => $node['collected']?->diffForHumans() ?? '—']) }}</div>
                         @endif
 
-                        @if ($node['services'] !== [])
+                        @if ($node['listening'] !== [])
                             <div>
                                 <div class="sg-map-column-title">{{ $t('services') }}</div>
                                 <ul class="sg-map-items">
-                                    @foreach ($node['services'] as $service)
+                                    @foreach ($node['listening'] as $service)
                                         <li @class(['sg-map-exposed' => $service['exposed']])>● {{ $service['name'] }}{{ $service['port'] ? ' :' . $service['port'] : '' }}</li>
                                     @endforeach
                                 </ul>
@@ -148,7 +148,12 @@
                                 <div class="sg-map-column-title">{{ $t('systems') }}</div>
                                 <ul class="sg-map-items">
                                     @foreach ($node['systems'] as $system)
-                                        <li>◆ {{ $system['domain'] ?? $system['stack'] ?? $system['root'] }}@if ($system['domain'] && $system['stack']) <span class="sg-map-muted">{{ $system['stack'] }}</span>@endif</li>
+                                        @if ($system['domain'])
+                                            <li>◆ {{ $system['domain'] }}@if ($system['stack']) <span class="sg-map-muted">{{ $system['stack'] }}</span>@endif</li>
+                                        @else
+                                            {{-- A worker: which site it belongs to, from its folder --}}
+                                            <li title="{{ $system['root'] }}">◆ {{ $system['stack'] ?? '—' }} <span class="sg-map-muted">· {{ $system['site'] ?? $system['root'] ?? '—' }}</span></li>
+                                        @endif
                                     @endforeach
                                 </ul>
                             </div>
