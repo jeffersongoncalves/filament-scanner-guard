@@ -68,6 +68,46 @@ function mapFleet(): void
     ]);
 }
 
+it('lists a service on IPv4 and IPv6 once, the services table keeps both binds', function () {
+    mapServer('web-01', [
+        'host' => ['hostname' => 'web-01', 'ips' => ['10.0.0.30'], 'role' => 'app'],
+        'services' => [
+            ['name' => 'nginx', 'port' => 80, 'bind' => '0.0.0.0'],
+            ['name' => 'nginx', 'port' => 80, 'bind' => '::'],
+            ['name' => 'redis-server', 'port' => 6379, 'bind' => '127.0.0.1'],
+            ['name' => 'redis-server', 'port' => 6379, 'bind' => '::'],
+        ],
+    ]);
+
+    $page = Livewire::test(FleetMapPage::class);
+    $data = invade($page->instance())->getViewData();
+    $node = collect($data['columns'])->flatten(1)->firstWhere('id', 'web-01');
+
+    expect(collect($node['listening'])->map(fn (array $s): string => $s['name'].':'.$s['port'].($s['exposed'] ? ' exposed' : ''))->all())
+        ->toBe(['nginx:80', 'redis-server:6379 exposed'])
+        ->and(collect($data['graph'])->firstWhere('data.id', 'web-01')['data']['label'])->toContain('● 2')
+        ->and($data['services'])->toHaveCount(4);
+});
+
+it('names the site of each worker from its folder', function () {
+    mapServer('app-02', [
+        'host' => ['hostname' => 'app-02', 'ips' => ['10.0.0.31'], 'role' => 'app'],
+        'systems' => [
+            ['domain' => 'locacao.test', 'root' => '/home/forge/locacao.test/current/public', 'stack' => 'laravel (php8.4)'],
+            ['domain' => null, 'root' => '/home/forge/locacao.test/', 'stack' => 'queue'],
+            ['domain' => null, 'root' => '/home/forge/locacao.test/releases/42', 'stack' => 'artisan'],
+            ['domain' => null, 'root' => '/home/forge/sso/', 'stack' => 'horizon'],
+        ],
+    ]);
+
+    $page = Livewire::test(FleetMapPage::class);
+    $node = collect(invade($page->instance())->getViewData()['columns'])->flatten(1)->firstWhere('id', 'app-02');
+
+    expect(collect($node['systems'])->whereNull('domain')->map(fn (array $s): string => $s['stack'].' · '.$s['site'])->values()->all())
+        ->toBe(['queue · locacao.test', 'artisan · locacao.test', 'horizon · sso']);
+    $page->assertSee(['queue', '· locacao.test', 'horizon', '· sso']);
+});
+
 it('is hidden until the app receives snapshots', function () {
     config()->set('scanner-guard.http.server.enabled', false);
 
