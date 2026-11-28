@@ -226,6 +226,15 @@ class ScannerGuardPlugin implements Plugin
     }
 
     /**
+     * Ban rows carry an offense: escalation is on here, or this is the central
+     * app and its satellites and agents send theirs (they escalate on their own).
+     */
+    public static function showsOffense(): bool
+    {
+        return static::escalationEnabled() || static::receivesForwardedBans();
+    }
+
+    /**
      * Central app of the http driver: rows carry the satellite's `source`
      * (core 2.0 add_source migration; null = banned locally). Off until that
      * migration ran, or filtering and sorting on the column would fail.
