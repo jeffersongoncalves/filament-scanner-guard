@@ -195,28 +195,38 @@
             @if ($findings === [])
                 <p class="sg-map-muted">{{ $t('no_findings') }}</p>
             @else
-                <div class="sg-map-table-wrap">
-                    <table class="sg-map-table">
-                        <thead>
-                            <tr>
-                                <th>{{ $t('severity') }}</th>
-                                <th>{{ $t('server') }}</th>
-                                <th>{{ $t('finding') }}</th>
-                                <th>{{ $t('evidence') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($findings as $finding)
-                                <tr>
-                                    <td><x-filament::badge :color="$severityColor[$finding['severity']] ?? 'gray'" size="sm">{{ $t('severities.' . $finding['severity']) }}</x-filament::badge></td>
-                                    <td>{{ $labels[$finding['server']] ?? $finding['server'] }}</td>
-                                    <td>{{ $finding['title'] }}</td>
-                                    <td><code>{{ $finding['evidence'] }}</code></td>
-                                </tr>
+                {{-- One collapsed group per server, worst first (the findings come worst first);
+                     how many of each severity in the summary. --}}
+                @foreach (collect($findings)->groupBy('server') as $server => $serverFindings)
+                    <details class="sg-map-group">
+                        <summary>
+                            <span class="sg-map-group-name">{{ $labels[$server] ?? $server }}</span>
+                            @foreach ($serverFindings->countBy('severity') as $severity => $count)
+                                <x-filament::badge :color="$severityColor[$severity] ?? 'gray'" size="sm">{{ $count }} {{ $t('severities.' . $severity) }}</x-filament::badge>
                             @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                        </summary>
+                        <div class="sg-map-table-wrap">
+                            <table class="sg-map-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{ $t('severity') }}</th>
+                                        <th>{{ $t('finding') }}</th>
+                                        <th>{{ $t('evidence') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($serverFindings as $finding)
+                                        <tr>
+                                            <td><x-filament::badge :color="$severityColor[$finding['severity']] ?? 'gray'" size="sm">{{ $t('severities.' . $finding['severity']) }}</x-filament::badge></td>
+                                            <td>{{ $finding['title'] }}</td>
+                                            <td><code>{{ $finding['evidence'] }}</code></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                @endforeach
             @endif
         </x-filament::section>
 
