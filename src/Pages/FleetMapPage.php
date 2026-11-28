@@ -71,7 +71,10 @@ class FleetMapPage extends Page
     protected function getViewData(): array
     {
         $labels = ScannerGuardPlugin::labelsAgents();
-        $map = $labels ? app(Topology::class)->build($this->group ?: null, $this->tag ?: null) : app(Topology::class)->build();
+        // filled(), not ?:, so a group or tag named "0" still filters.
+        $map = $labels
+            ? app(Topology::class)->build(filled($this->group) ? $this->group : null, filled($this->tag) ? $this->tag : null)
+            : app(Topology::class)->build();
 
         $label = [];
         foreach ($map['nodes'] as $node) {

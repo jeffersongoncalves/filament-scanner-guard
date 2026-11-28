@@ -48,7 +48,8 @@ class ScannerGuardDiagnosisRequestResource extends Resource
     public static function infolist(Infolist $infolist): Infolist
     {
         $record = $infolist->getRecord();
-        $diagnoses = $record instanceof ScannerGuardDiagnosisRequest ? $record->diagnoses->sortBy('source') : collect();
+        // Reloaded on every render: the page polls while servers have yet to answer.
+        $diagnoses = $record instanceof ScannerGuardDiagnosisRequest ? $record->load('diagnoses')->diagnoses->sortBy('source') : collect();
 
         return $infolist
             ->schema([

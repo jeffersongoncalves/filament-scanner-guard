@@ -54,6 +54,8 @@ class ScannerGuardAgentResource extends Resource
                 ->icon('heroicon-o-tag')
                 ->color('gray')
                 ->visible($labels)
+                // The resource's update permission (an app policy, if any), like any record edit.
+                ->authorize(fn (ScannerGuardAgent $record): bool => static::canEdit($record))
                 ->fillForm(fn (ScannerGuardAgent $record): array => ['group' => $record->group, 'tags' => $record->tags ?? []])
                 ->form([
                     TextInput::make('group')

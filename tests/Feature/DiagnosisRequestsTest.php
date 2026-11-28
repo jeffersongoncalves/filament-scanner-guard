@@ -51,7 +51,14 @@ it('records who asked and shows what each server answered', function () {
         ->assertSeeInOrder(['web-1', 'Done · BLOCKED on this server by: fail2ban', 'web-2', 'Waiting'])
         ->assertSeeHtml('&lt;script&gt;')
         ->assertDontSeeHtml("\n<script>")
-        ->assertSeeHtml('collapsed');
+        ->assertSeeHtml('collapsed')
+        ->assertSeeHtml('wire:poll.10s'); // web-2 has yet to answer
+
+    ScannerGuard::recordDiagnosis('web-2', $request->diagnoses()->where('source', 'web-2')->sole()->id, "== verdict ==\n  Nothing on this server blocks it");
+
+    Livewire::test(ViewScannerGuardDiagnosisRequest::class, ['record' => $request->getKey()])
+        ->assertSee('Nothing on this server blocks it')
+        ->assertDontSeeHtml('wire:poll.10s');
 });
 
 it('filters the requests by server', function () {
