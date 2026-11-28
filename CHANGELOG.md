@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.24.0 - 2026-11-28
+
+- Agents: every public IP a server answers on (core 2.16+ `inventory.public_ips`, one or several) and the IP it leaves by (egress).
+- Fleet map: fixes the empty graph (Alpine `$refs` read in `init()`).
+- Fleet map: a service on IPv4 and IPv6 listed once; each worker names its site.
+- Fleet map: Cloudflare addresses grouped into one node.
+- Fleet map: services and findings grouped per server, collapsed by default.
+- Fleet map: a tap on an edge says what it reaches (the service listening there, else the dependency kind on any port, else the usual service of the port) and which sites use it (core 2.16+).
+
 ## 3.23.0 - 2026-11-28
 
 - **Fleet map as a Cytoscape.js graph:** a node per server (hostname, IP · role, services ● and systems ◆; border by worst finding, dimmed when stale) or external IP, an arrow per dependency labeled `kind :port · count`, laid out in layers from the apps to what they use. Zoom, pan and drag, Fit and Rearrange, a legend; a tap on a server opens its details, which now also list services, systems, dependencies, group and tags. Cytoscape.js 3.30.2 (MIT) ships with the plugin and loads only on the map page: run `php artisan filament:assets`. (#112)
@@ -92,6 +101,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
