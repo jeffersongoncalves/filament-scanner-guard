@@ -85,26 +85,36 @@ it('shows the cards, the servers by role, the findings and the services', functi
         ->and(collect($data['columns']['app'])->pluck('id')->all())->toBe(['app-01'])
         ->and(collect($data['columns']['db'])->pluck('id')->all())->toBe(['db-01'])
         ->and($data['columns']['app'][0]['outgoing'])->toBe([
-            ['to' => 'db-01', 'kind' => 'mysql', 'port' => 3306, 'count' => 1],
-            ['to' => '203.0.113.9', 'kind' => 'http', 'port' => 443, 'count' => 1],
+            ['to' => 'db-01', 'detail' => 'mysql :3306 · 1'],
+            ['to' => __('filament-scanner-guard::default.map.externals', ['kind' => 'http']), 'detail' => '1 IP'],
         ])
-        ->and(collect($data['findings'])->pluck('severity')->all())->toBe(['critical', 'high', 'high'])
-        ->and($data['services'])->toHaveCount(3);
+        // The external IPs, one node per kind, listing them.
+        ->and($data['columns']['external'])->toHaveCount(1)
+        ->and($data['columns']['external'][0])->toMatchArray(['id' => 'externals:http', 'type' => 'externals', 'ips' => ['203.0.113.9' => ['ports' => '443', 'from' => 'app-01.internal']]])
+        ->and($data['edges'])->toBe([
+            ['from' => 'app-01', 'to' => 'db-01', 'label' => 'mysql :3306 · 1'],
+            ['from' => 'app-01', 'to' => 'externals:http', 'label' => 'http · 1 IP'],
+        ])
+        // Exposed services first.
+        ->and(collect($data['services'])->pluck('exposed')->all())->toBe([true, true, false])
+        ->and(collect($data['findings'])->pluck('severity')->all())->toBe(['critical', 'high', 'high']);
 
+    // A card holds counts, not lists: those are in its panel.
     $page->assertSeeInOrder([
         __('filament-scanner-guard::default.map.servers'),
         __('filament-scanner-guard::default.map.columns.app'),
         'app-01.internal',
-        '● nginx :443',
-        '◆ shop.test',
-        '→ db-01',
+        '● 2',
+        '◆ 1',
+        '⚠ 1',
         __('filament-scanner-guard::default.map.columns.db'),
         'db-01',
         __('filament-scanner-guard::default.map.columns.external'),
-        '203.0.113.9',
+        __('filament-scanner-guard::default.map.externals', ['kind' => 'http']),
     ])
         ->assertSeeInOrder(['mysqld listens on every address', 'MySQL 5.7 is out of support'])
-        ->assertSee(['0.0.0.0 port 9000', '5.7.42', 'sg-map-critical', 'sg-map-high', 'sg-map-exposed', 'wire:poll.60s'], false);
+        ->assertSee(['● nginx :443', '◆ shop.test', '→ db-01', '203.0.113.9', '0.0.0.0 port 9000', '5.7.42'])
+        ->assertSee(['sg-map-critical', 'sg-map-high', 'sg-map-exposed', 'wire:poll.60s', "tab === 'findings'", 'data-exposed="1"'], false);
 });
 
 it('dims a stale server and says when its last snapshot arrived', function () {
