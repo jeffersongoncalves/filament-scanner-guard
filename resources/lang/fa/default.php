@@ -299,6 +299,7 @@ return [
         'saved' => 'ذخیره شد.',
         'no_group' => 'بدون گروه',
         'public_ip' => 'IP عمومی',
+        'egress_ip' => 'IP خروجی',
         'all_groups' => 'همه گروه‌ها',
         'all_tags' => 'همه برچسب‌ها',
     ],

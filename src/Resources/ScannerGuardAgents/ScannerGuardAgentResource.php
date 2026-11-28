@@ -128,10 +128,21 @@ class ScannerGuardAgentResource extends Resource
                     ->listWithLineBreaks()
                     ->placeholder('—')
                     ->toggleable(),
-                // Core 2.13+ with its add_public_ip migration: where its requests come from (behind a NAT, its only public address).
+                // Core 2.13+ with its add_public_ip migration: where it answers. Core 2.16+ lists
+                // every one set in inventory.public_ips (a server can answer on several).
                 TextColumn::make('public_ip')
                     ->label(__('filament-scanner-guard::default.agent_labels.public_ip'))
                     ->visible(fn (): bool => ScannerGuardPlugin::storesAgentPublicIp())
+                    ->state(fn (ScannerGuardAgent $record): array => ScannerGuardPlugin::publicIps($record->source, $record->public_ip))
+                    ->fontFamily('mono')
+                    ->listWithLineBreaks()
+                    ->copyable()
+                    ->placeholder('—')
+                    ->toggleable(),
+                // Core 2.15+ with its add_egress_ip migration: where its requests come from (the NAT it leaves through).
+                TextColumn::make('egress_ip')
+                    ->label(__('filament-scanner-guard::default.agent_labels.egress_ip'))
+                    ->visible(fn (): bool => ScannerGuardPlugin::storesAgentEgressIp())
                     ->fontFamily('mono')
                     ->copyable()
                     ->placeholder('—')

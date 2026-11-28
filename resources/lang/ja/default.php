@@ -299,6 +299,7 @@ return [
         'saved' => '保存しました。',
         'no_group' => 'グループなし',
         'public_ip' => 'パブリック IP',
+        'egress_ip' => '送信元 IP',
         'all_groups' => 'すべてのグループ',
         'all_tags' => 'すべてのタグ',
     ],
