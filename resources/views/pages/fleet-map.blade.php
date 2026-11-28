@@ -18,6 +18,32 @@
             @endforeach
         </div>
 
+        {{-- Filters: a group, a tag --}}
+        @if ($groups !== [] || $tags !== [])
+            <div class="sg-map-filters">
+                @if ($groups !== [])
+                    <x-filament::input.wrapper>
+                        <x-filament::input.select wire:model.live="group" :aria-label="__('filament-scanner-guard::default.agent_labels.group')">
+                            <option value="">{{ __('filament-scanner-guard::default.agent_labels.all_groups') }}</option>
+                            @foreach ($groups as $name)
+                                <option value="{{ $name }}">{{ $name }}</option>
+                            @endforeach
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
+                @endif
+                @if ($tags !== [])
+                    <x-filament::input.wrapper>
+                        <x-filament::input.select wire:model.live="tag" :aria-label="__('filament-scanner-guard::default.agent_labels.tags')">
+                            <option value="">{{ __('filament-scanner-guard::default.agent_labels.all_tags') }}</option>
+                            @foreach ($tags as $name)
+                                <option value="{{ $name }}">{{ $name }}</option>
+                            @endforeach
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
+                @endif
+            </div>
+        @endif
+
         {{-- Topology --}}
         <x-filament::section :heading="$t('topology')">
             @if ($columns === [])
@@ -32,7 +58,7 @@
                                 <div class="sg-map-column-title">{{ $t('columns.' . $column) }}</div>
 
                                 @foreach ($nodes as $node)
-                                    @php($external = $node['type'] === 'external')
+                                    @php($external = $node['type'] !== 'server') {{-- external IPs and servers a filter leaves out --}}
                                     {{-- A fixed tag name, never data: --}}
                                     <{!! $external ? 'div' : 'button type="button"' !!}
                                         data-node="{{ $node['id'] }}"
@@ -53,6 +79,19 @@
 
                                         @if (! $external)
                                             <div class="sg-map-muted">{{ $node['ip'] ?? '—' }} · {{ $node['os'] ?? '—' }}</div>
+                                            @if (($node['public_ip'] ?? null) && ! in_array($node['public_ip'], $node['ips'], true))
+                                                <div class="sg-map-muted">{{ __('filament-scanner-guard::default.agent_labels.public_ip') }}: {{ $node['public_ip'] }}</div>
+                                            @endif
+                                            @if (($node['group'] ?? null) || ($node['tags'] ?? []) !== [])
+                                                <div class="sg-map-badges">
+                                                    @if ($node['group'] ?? null)
+                                                        <x-filament::badge color="info" size="sm">{{ $node['group'] }}</x-filament::badge>
+                                                    @endif
+                                                    @foreach ($node['tags'] ?? [] as $nodeTag)
+                                                        <x-filament::badge color="gray" size="sm">{{ $nodeTag }}</x-filament::badge>
+                                                    @endforeach
+                                                </div>
+                                            @endif
                                         @endif
 
                                         @if ($node['status'] === 'stale')
@@ -94,7 +133,7 @@
         {{-- Details panel of the server clicked or tapped --}}
         @foreach ($columns as $nodes)
             @foreach ($nodes as $node)
-                @continue($node['type'] === 'external')
+                @continue($node['type'] !== 'server')
                 <div data-node="{{ $node['id'] }}" x-show="selected === $el.dataset.node" x-cloak>
                     <div class="sg-map-panel-backdrop" x-on:click="selected = null"></div>
                     <aside class="sg-map-panel" role="dialog" aria-modal="true" aria-label="{{ $node['label'] }}">
