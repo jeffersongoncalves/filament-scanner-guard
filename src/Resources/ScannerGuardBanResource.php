@@ -100,7 +100,7 @@ class ScannerGuardBanResource extends Resource
                     ->placeholder('—')
                     ->sortable()
                     ->toggleable()
-                    ->visible(fn (): bool => ScannerGuardPlugin::escalationEnabled()),
+                    ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                 TextColumn::make('source')
                     ->label(__('filament-scanner-guard::default.table.source'))
                     ->badge()
@@ -138,7 +138,7 @@ class ScannerGuardBanResource extends Resource
                     ->label(__('filament-scanner-guard::default.filter.repeat_offenders'))
                     ->toggle()
                     ->query(fn (Builder $query): Builder => $query->where('offense', '>', 1))
-                    ->visible(fn (): bool => ScannerGuardPlugin::escalationEnabled()),
+                    ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                 SelectFilter::make('source')
                     ->label(__('filament-scanner-guard::default.table.source'))
                     ->options(fn (): array => static::sourceOptions())
@@ -342,7 +342,7 @@ class ScannerGuardBanResource extends Resource
                             ->badge()
                             ->color(fn (int $state): string => $state > 1 ? 'danger' : 'gray')
                             ->placeholder('—')
-                            ->visible(fn (): bool => ScannerGuardPlugin::escalationEnabled()),
+                            ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                         TextEntry::make('source')
                             ->label(__('filament-scanner-guard::default.table.source'))
                             ->badge()
@@ -359,7 +359,8 @@ class ScannerGuardBanResource extends Resource
                             ->label(__('filament-scanner-guard::default.table.expires_at'))
                             ->dateTime(),
                     ]),
-            ]);
+            ])
+            ->columns(1);
     }
 
     public static function getPages(): array
