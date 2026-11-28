@@ -208,6 +208,9 @@ return [
         'report' => 'レポート',
         'requested_at' => '依頼日時',
         'completed_at' => '回答日時',
+        'requested_by' => '依頼者',
+        'servers' => 'サーバー',
+        'blocked_on' => 'ブロック先',
         'statuses' => [
             'waiting' => '待機中',
             'running' => '実行中',
