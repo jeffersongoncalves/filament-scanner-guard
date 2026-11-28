@@ -299,6 +299,7 @@ return [
         'saved' => 'Saxlanıldı.',
         'no_group' => 'Qrupsuz',
         'public_ip' => 'Xarici IP',
+        'egress_ip' => 'Çıxış IP',
         'all_groups' => 'Bütün qruplar',
         'all_tags' => 'Bütün etiketlər',
     ],
