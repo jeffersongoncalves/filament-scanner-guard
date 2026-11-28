@@ -284,6 +284,11 @@ return [
         'failed' => 'Yeniləmə alınmadı',
     ],
     'agent_labels' => [
+        'keep_group' => 'Boş qalsa, hər agentin qrupu saxlanılır.',
+        'clear_group' => 'Qrupu sil',
+        'add_tags' => 'Etiket əlavə et',
+        'remove_tags' => 'Etiketləri sil',
+        'bulk_saved' => ':count agent yeniləndi.|:count agent yeniləndi.',
         'edit' => 'Qrup və etiketlər',
         'group' => 'Qrup',
         'tags' => 'Etiketlər',
