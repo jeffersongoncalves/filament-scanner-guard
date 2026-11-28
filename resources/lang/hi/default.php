@@ -208,6 +208,9 @@ return [
         'report' => 'रिपोर्ट',
         'requested_at' => 'माँगी गई',
         'completed_at' => 'उत्तर मिला',
+        'requested_by' => 'अनुरोधकर्ता',
+        'servers' => 'सर्वर',
+        'blocked_on' => 'यहाँ अवरुद्ध',
         'statuses' => [
             'waiting' => 'प्रतीक्षा में',
             'running' => 'चल रही है',

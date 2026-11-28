@@ -208,6 +208,9 @@ return [
         'report' => 'Hesabat',
         'requested_at' => 'Sorğu',
         'completed_at' => 'Cavab',
+        'requested_by' => 'Sorğu göndərən',
+        'servers' => 'Serverlər',
+        'blocked_on' => 'Bloklandığı yer',
         'statuses' => [
             'waiting' => 'Gözləyir',
             'running' => 'İcra olunur',

@@ -208,6 +208,9 @@ return [
         'report' => 'Отчёт',
         'requested_at' => 'Запрошено',
         'completed_at' => 'Получен ответ',
+        'requested_by' => 'Запросил',
+        'servers' => 'Серверы',
+        'blocked_on' => 'Заблокирован на',
         'statuses' => [
             'waiting' => 'Ожидает',
             'running' => 'Выполняется',

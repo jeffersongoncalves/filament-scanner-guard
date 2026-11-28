@@ -1,0 +1,182 @@
+<?php
+
+namespace JeffersonGoncalves\Filament\ScannerGuard\Resources;
+
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Infolist;
+use Filament\Resources\Resource;
+use Filament\Tables\Actions\DeleteAction;
+use Filament\Tables\Actions\DeleteBulkAction;
+use Filament\Tables\Actions\ViewAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
+use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnosisResource as Diagnoses;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequestResource\Pages\ListScannerGuardDiagnosisRequests;
+use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
+
+/**
+ * Diagnoses of an IP, one row per request (core 2.11+): who asked, and what
+ * each server answered. Replaces the per-server list once the core has it.
+ */
+class ScannerGuardDiagnosisRequestResource extends Resource
+{
+    use HasPluginNavigationGroup;
+
+    protected static ?string $model = ScannerGuardDiagnosisRequest::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-magnifying-glass';
+
+    public static function canAccess(): bool
+    {
+        return ScannerGuardPlugin::groupsDiagnoses() && parent::canAccess();
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                TextEntry::make('ip')
+                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))
+                    ->getStateUsing(fn (ScannerGuardDiagnosisRequest $record): ?string => static::ip($record))
+                    ->placeholder('—'),
+                TextEntry::make('requested_by')
+                    ->label(__('filament-scanner-guard::default.diagnoses.requested_by'))
+                    ->placeholder('—'),
+                TextEntry::make('created_at')
+                    ->label(__('filament-scanner-guard::default.diagnoses.requested_at'))
+                    ->dateTime(),
+                RepeatableEntry::make('diagnoses')
+                    ->label(__('filament-scanner-guard::default.diagnoses.servers'))
+                    ->schema([
+                        TextEntry::make('source')
+                            ->label(__('filament-scanner-guard::default.diagnoses.source'))
+                            ->badge()
+                            ->color('info'),
+                        TextEntry::make('status')
+                            ->label(__('filament-scanner-guard::default.diagnoses.status'))
+                            ->getStateUsing(fn (ScannerGuardAgentDiagnosis $record): string => Diagnoses::statusLabel($record->status())),
+                        TextEntry::make('verdict')
+                            ->label(__('filament-scanner-guard::default.diagnoses.verdict'))
+                            ->getStateUsing(fn (ScannerGuardAgentDiagnosis $record): ?string => Diagnoses::verdict($record))
+                            ->placeholder('—'),
+                        // Quotes log lines an attacker may control: escaped before going in the <pre>.
+                        TextEntry::make('report')
+                            ->label(__('filament-scanner-guard::default.diagnoses.report'))
+                            ->getStateUsing(fn (ScannerGuardAgentDiagnosis $record): ?HtmlString => ($report = Diagnoses::decrypted($record, 'report')) === null
+                                ? null
+                                : new HtmlString('<pre class="text-xs whitespace-pre-wrap" style="font-family: ui-monospace, monospace">'.e($report).'</pre>'))
+                            ->placeholder('—'),
+                    ])
+                    ->columns(1),
+            ])
+            ->columns(1);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return ScannerGuardPlugin::get()->applyRecordActions($table, [
+            ViewAction::make()->modalWidth('5xl'),
+            DeleteAction::make(),
+        ])
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('diagnoses'))
+            ->columns([
+                TextColumn::make('created_at')
+                    ->label(__('filament-scanner-guard::default.diagnoses.requested_at'))
+                    ->since()
+                    ->dateTimeTooltip()
+                    ->sortable(),
+                TextColumn::make('ip')
+                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))
+                    ->state(fn (ScannerGuardDiagnosisRequest $record): ?string => static::ip($record))
+                    ->placeholder('—'),
+                TextColumn::make('requested_by')
+                    ->label(__('filament-scanner-guard::default.diagnoses.requested_by'))
+                    ->searchable()
+                    ->placeholder('—'),
+                TextColumn::make('status')
+                    ->label(__('filament-scanner-guard::default.diagnoses.status'))
+                    ->state(fn (ScannerGuardDiagnosisRequest $record): string => $record->diagnoses->filter(fn (ScannerGuardAgentDiagnosis $d): bool => $d->status() === 'done')->count().'/'.$record->diagnoses->count())
+                    ->badge()
+                    ->color(fn (ScannerGuardDiagnosisRequest $record): string => $record->diagnoses->every(fn (ScannerGuardAgentDiagnosis $d): bool => in_array($d->status(), ['done', 'expired'], true)) ? 'success' : 'warning'),
+                TextColumn::make('blocked_on')
+                    ->label(__('filament-scanner-guard::default.diagnoses.blocked_on'))
+                    ->state(fn (ScannerGuardDiagnosisRequest $record): array => static::blockedOn($record))
+                    ->badge()
+                    ->color('danger')
+                    ->placeholder('—'),
+                TextColumn::make('capture')
+                    ->label(__('filament-scanner-guard::default.diagnoses.capture'))
+                    ->suffix('s')
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('created_at', 'desc')
+            // ponytail: agents answer within a pull (about a minute); 10s shows it soon enough.
+            ->poll('10s')
+            ->filters([
+                SelectFilter::make('source')
+                    ->label(__('filament-scanner-guard::default.diagnoses.source'))
+                    ->options(fn (): array => ScannerGuardAgentDiagnosis::query()->distinct()->orderBy('source')->pluck('source', 'source')->all())
+                    ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null)
+                        ? $query
+                        : $query->whereHas('diagnoses', fn (Builder $q): Builder => $q->where('source', $data['value']))),
+            ])
+            ->bulkActions([
+                DeleteBulkAction::make(),
+            ]);
+    }
+
+    /**
+     * The servers whose verdict says something there blocks the IP.
+     *
+     * @return list<string>
+     */
+    public static function blockedOn(ScannerGuardDiagnosisRequest $record): array
+    {
+        return $record->diagnoses
+            ->filter(fn (ScannerGuardAgentDiagnosis $d): bool => str_starts_with((string) Diagnoses::verdict($d), 'BLOCKED'))
+            ->pluck('source')
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    /** Null when encrypted with a key this app no longer has (APP_KEY rotated). */
+    public static function ip(ScannerGuardDiagnosisRequest $record): ?string
+    {
+        try {
+            return $record->getAttribute('ip');
+        } catch (DecryptException) {
+            return null;
+        }
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListScannerGuardDiagnosisRequests::route('/'),
+        ];
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('filament-scanner-guard::default.diagnoses.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('filament-scanner-guard::default.diagnoses.plural_label');
+    }
+}

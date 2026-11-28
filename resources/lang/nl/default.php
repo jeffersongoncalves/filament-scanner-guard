@@ -208,6 +208,9 @@ return [
         'report' => 'Rapport',
         'requested_at' => 'Gevraagd',
         'completed_at' => 'Beantwoord',
+        'requested_by' => 'Aangevraagd door',
+        'servers' => 'Servers',
+        'blocked_on' => 'Geblokkeerd op',
         'statuses' => [
             'waiting' => 'Wachtend',
             'running' => 'Bezig',

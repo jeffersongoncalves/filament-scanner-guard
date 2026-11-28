@@ -3,6 +3,7 @@
 namespace JeffersonGoncalves\Filament\ScannerGuard\Actions;
 
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -10,6 +11,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
 use JeffersonGoncalves\ScannerGuard\Facades\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
 
 /**
  * Asks the chosen servers' agents whether anything on them blocks an IP
@@ -50,7 +52,14 @@ class DiagnoseIpAction extends Action
                     ->maxValue(ScannerGuardAgentDiagnosis::MAX_CAPTURE),
             ])
             ->action(function (array $data): void {
-                $sent = ScannerGuard::requestDiagnosis((string) $data['ip'], array_values((array) $data['sources']), (int) ($data['capture'] ?? 0));
+                $args = [(string) $data['ip'], array_values((array) $data['sources']), (int) ($data['capture'] ?? 0)];
+
+                // Core 2.11+ records who asked.
+                if (class_exists(ScannerGuardDiagnosisRequest::class) && ($user = Filament::auth()->user()) !== null) {
+                    $args[] = Filament::getUserName($user);
+                }
+
+                $sent = ScannerGuard::requestDiagnosis(...$args);
 
                 Notification::make()
                     ->title(__('filament-scanner-guard::default.diagnoses.request.sent', ['count' => $sent->count()]))
