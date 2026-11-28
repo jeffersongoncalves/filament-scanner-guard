@@ -11,6 +11,7 @@ use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use JeffersonGoncalves\Filament\ScannerGuard\Pages\FleetMapPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\MetricsPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\PublicStatusPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnoses\ScannerGuardAgentDiagnosisResource;
@@ -26,7 +27,9 @@ use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentNginxRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentRule;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
+use JeffersonGoncalves\ScannerGuard\Topology;
 
 class ScannerGuardPlugin implements Plugin
 {
@@ -93,6 +96,11 @@ class ScannerGuardPlugin implements Plugin
 
         if (class_exists(ScannerGuardDiagnosisRequest::class)) {
             $panel->resources([ScannerGuardDiagnosisRequestResource::class]);
+        }
+
+        // Core 2.12+, hidden until its inventory migrations ran.
+        if (class_exists(Topology::class)) {
+            $panel->pages([FleetMapPage::class]);
         }
 
         // Outside the auth middleware, like the login page.
@@ -332,6 +340,17 @@ class ScannerGuardPlugin implements Plugin
         return static::receivesAgentDiagnoses()
             && class_exists(ScannerGuardDiagnosisRequest::class)
             && once(fn (): bool => Schema::hasTable((new ScannerGuardDiagnosisRequest)->getTable()));
+    }
+
+    /**
+     * Central app receiving scanner-guard-agent server snapshots (core 2.12+,
+     * after its inventory migrations ran).
+     */
+    public static function receivesSnapshots(): bool
+    {
+        return (bool) config('scanner-guard.http.server.enabled', false)
+            && class_exists(ScannerGuardAgentSnapshot::class)
+            && once(fn (): bool => Schema::hasTable((new ScannerGuardAgentSnapshot)->getTable()));
     }
 
     /**
