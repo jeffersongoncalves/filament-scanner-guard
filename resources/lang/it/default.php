@@ -257,6 +257,9 @@ return [
         'relayout' => 'Riorganizza',
         'hint' => 'Scorri per lo zoom, trascina per spostare. Tocca un server per i dettagli.',
         'depends_on' => 'Dipende da',
+        'connection' => 'Connessione',
+        'used_by' => 'Usato da',
+        'unknown' => 'Sconosciuto',
         'columns' => [
             'app' => 'Applicazioni',
             'worker' => 'Worker',

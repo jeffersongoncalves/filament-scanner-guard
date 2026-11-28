@@ -87,6 +87,7 @@ function sgStyle(p) {
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('scannerGuardFleetMap', () => ({
         selected: null,
+        edge: null,
         cy: null,
 
         // Found in the DOM, not with $refs: Alpine runs init() before it reaches
@@ -115,7 +116,13 @@ document.addEventListener('alpine:init', () => {
                 boxSelectionEnabled: false,
             })
             this.cy.on('tap', 'node[type = "server"]', (event) => {
+                this.edge = null
                 this.selected = event.target.id()
+            })
+            // An edge's details: what it reaches and who uses it (text only, x-text).
+            this.cy.on('tap', 'edge', (event) => {
+                this.selected = null
+                this.edge = { ...event.target.data() }
             })
             this.layout(false)
 
