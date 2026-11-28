@@ -3,10 +3,13 @@
 namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents;
 
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -15,6 +18,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\Pages\ListScannerGuardAgents;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
@@ -176,8 +180,67 @@ class ScannerGuardAgentResource extends Resource
                 ] : []),
             ])
             ->toolbarActions([
+                // The same group and tags for every selected agent (core 2.13+ labels).
+                BulkAction::make('labels')
+                    ->label(__('filament-scanner-guard::default.agent_labels.edit'))
+                    ->icon(Heroicon::OutlinedTag)
+                    ->color('gray')
+                    ->visible($labels)
+                    ->schema([
+                        TextInput::make('group')
+                            ->label(__('filament-scanner-guard::default.agent_labels.group'))
+                            ->helperText(__('filament-scanner-guard::default.agent_labels.keep_group'))
+                            ->maxLength(100)
+                            ->datalist(fn (): array => static::groups()),
+                        Toggle::make('clear_group')
+                            ->label(__('filament-scanner-guard::default.agent_labels.clear_group')),
+                        TagsInput::make('add_tags')
+                            ->label(__('filament-scanner-guard::default.agent_labels.add_tags'))
+                            ->suggestions(fn (): array => ScannerGuardAgent::allTags()),
+                        TagsInput::make('remove_tags')
+                            ->label(__('filament-scanner-guard::default.agent_labels.remove_tags'))
+                            ->suggestions(fn (): array => ScannerGuardAgent::allTags()),
+                    ])
+                    ->action(function (Collection $records, array $data): void {
+                        $count = 0;
+                        foreach ($records as $record) {
+                            if ($record instanceof ScannerGuardAgent && static::canEdit($record)) {
+                                static::applyLabels($record, $data);
+                                $count++;
+                            }
+                        }
+
+                        Notification::make()
+                            ->title(trans_choice('filament-scanner-guard::default.agent_labels.bulk_saved', $count, ['count' => $count]))
+                            ->success()
+                            ->send();
+                    })
+                    ->deselectRecordsAfterCompletion(),
                 DeleteBulkAction::make(),
             ]);
+    }
+
+    /**
+     * One agent's part of the bulk edit: a group typed replaces its own (blank
+     * keeps it, clear_group removes it), and the tags are added and removed
+     * from its own, the others it has staying.
+     *
+     * @param  array{group?: string|null, clear_group?: bool, add_tags?: list<string>|null, remove_tags?: list<string>|null}  $data
+     */
+    public static function applyLabels(ScannerGuardAgent $agent, array $data): void
+    {
+        $group = match (true) {
+            (bool) ($data['clear_group'] ?? false) => null,
+            filled($data['group'] ?? null) => $data['group'],
+            default => $agent->group,
+        };
+
+        $tags = array_diff(
+            ScannerGuardAgent::normalizeTags([...($agent->tags ?? []), ...($data['add_tags'] ?? [])]),
+            ScannerGuardAgent::normalizeTags($data['remove_tags'] ?? []),
+        );
+
+        $agent->update(['group' => $group, 'tags' => array_values($tags)]);
     }
 
     /**

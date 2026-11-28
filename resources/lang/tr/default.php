@@ -284,6 +284,11 @@ return [
         'failed' => 'Güncelleme başarısız',
     ],
     'agent_labels' => [
+        'keep_group' => 'Boş bırakılırsa her ajanın grubu korunur.',
+        'clear_group' => 'Grubu kaldır',
+        'add_tags' => 'Etiket ekle',
+        'remove_tags' => 'Etiket kaldır',
+        'bulk_saved' => ':count ajan güncellendi.|:count ajan güncellendi.',
         'edit' => 'Grup ve etiketler',
         'group' => 'Grup',
         'tags' => 'Etiketler',
