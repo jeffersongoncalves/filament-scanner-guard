@@ -284,6 +284,11 @@ return [
         'failed' => 'Yangilanish muvaffaqiyatsiz',
     ],
     'agent_labels' => [
+        'keep_group' => 'Bo‘sh qolsa, har bir agentning guruhi saqlanadi.',
+        'clear_group' => 'Guruhni olib tashlash',
+        'add_tags' => 'Teg qo‘shish',
+        'remove_tags' => 'Teglarni olib tashlash',
+        'bulk_saved' => ':count agent yangilandi.|:count agent yangilandi.',
         'edit' => 'Guruh va teglar',
         'group' => 'Guruh',
         'tags' => 'Teglar',
