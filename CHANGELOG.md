@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.23.0 - 2026-11-28
+
+- **Fleet map as a Cytoscape.js graph:** a node per server (hostname, IP · role, services ● and systems ◆; border by worst finding, dimmed when stale) or external IP, an arrow per dependency labeled `kind :port · count`, laid out in layers from the apps to what they use. Zoom, pan and drag, Fit and Rearrange, a legend; a tap on a server opens its details, which now also list services, systems, dependencies, group and tags. Cytoscape.js 3.30.2 (MIT) ships with the plugin and loads only on the map page: run `php artisan filament:assets`. (#112)
+- **Group and tags of several agents at once:** a bulk action on the Agents page. (#109)
+
 ## 3.22.0 - 2026-11-28
 
 Needs laravel-scanner-guard 2.13 and its migrations for the new parts; with an older core they stay hidden.
@@ -87,6 +92,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
