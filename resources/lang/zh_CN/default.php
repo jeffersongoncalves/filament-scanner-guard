@@ -253,6 +253,10 @@ return [
         'version' => '版本',
         'manager' => '管理器',
         'exposed' => '已暴露',
+        'fit' => '适应窗口',
+        'relayout' => '重新排列',
+        'hint' => '滚动缩放，拖动移动。点击服务器查看详情。',
+        'depends_on' => '依赖于',
         'columns' => [
             'app' => '应用',
             'worker' => 'Worker',

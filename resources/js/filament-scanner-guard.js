@@ -1,68 +1,172 @@
-// filament-scanner-guard: the fleet map (FleetMapPage). Draws the edges
-// between the server cards in an SVG overlay, and again after every poll or
-// resize. Labels are set as text, never HTML.
+// filament-scanner-guard: the fleet map (FleetMapPage) as a Cytoscape.js graph.
+// A node per server or external IP, an arrow per dependency, laid out in
+// layers from the apps to what they depend on. Zoom, pan and drag; a tap on a
+// server opens its details. Every label is set as text by Cytoscape, never HTML.
+// Cytoscape itself (resources/js/vendor) loads with the page, on first use.
+
+const sgScripts = {}
+
+function sgLoad(src) {
+    if (window.cytoscape) {
+        return Promise.resolve()
+    }
+    sgScripts[src] ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = src
+        script.onload = resolve
+        script.onerror = reject
+        document.head.append(script)
+    })
+    return sgScripts[src]
+}
+
+// Plain hex: Cytoscape doesn't read the oklch() colors of Filament's CSS variables.
+function sgPalette() {
+    return document.documentElement.classList.contains('dark')
+        ? { fg: '#f4f4f5', muted: '#a1a1aa', node: '#27272a', page: '#18181b', line: '#52525b', edge: '#71717a', critical: '#f87171', warning: '#fbbf24', mysql: '#60a5fa', redis: '#f472b6' }
+        : { fg: '#18181b', muted: '#71717a', node: '#ffffff', page: '#ffffff', line: '#d4d4d8', edge: '#a1a1aa', critical: '#dc2626', warning: '#d97706', mysql: '#2563eb', redis: '#db2777' }
+}
+
+// A box sized to its label (Cytoscape's width: 'label' is deprecated).
+const sgLines = (node) => String(node.data('label') || '').split('\n')
+const sgWidth = (node) => Math.max(...sgLines(node).map((line) => line.length)) * 7 + 28
+const sgHeight = (node) => sgLines(node).length * 16 + 18
+
+function sgStyle(p) {
+    return [
+        {
+            selector: 'node',
+            style: {
+                label: 'data(label)',
+                'text-wrap': 'wrap',
+                'text-valign': 'center',
+                'text-halign': 'center',
+                'font-size': 12,
+                'font-family': 'ui-sans-serif, system-ui, sans-serif',
+                color: p.fg,
+                'background-color': p.node,
+                'border-width': 1.5,
+                'border-color': p.line,
+                width: sgWidth,
+                height: sgHeight,
+            },
+        },
+        { selector: 'node[type = "server"]', style: { shape: 'round-rectangle' } },
+        { selector: 'node[type = "external"]', style: { shape: 'ellipse', 'border-style': 'dashed', color: p.muted, 'font-size': 11 } },
+        { selector: 'node[severity = "critical"]', style: { 'border-color': p.critical, 'border-width': 3 } },
+        { selector: 'node[severity = "high"], node[severity = "medium"]', style: { 'border-color': p.warning, 'border-width': 2.5 } },
+        { selector: 'node[?stale]', style: { opacity: 0.5 } },
+        { selector: 'node:selected', style: { 'overlay-color': p.fg, 'overlay-opacity': 0.08, 'overlay-padding': 4 } },
+        {
+            selector: 'edge',
+            style: {
+                'curve-style': 'bezier',
+                width: 'mapData(weight, 1, 10, 1.5, 5)',
+                'line-color': p.edge,
+                'target-arrow-shape': 'triangle',
+                'target-arrow-color': p.edge,
+                'arrow-scale': 0.9,
+                opacity: 0.85,
+                label: 'data(label)',
+                'font-size': 10,
+                color: p.muted,
+                'text-rotation': 'autorotate',
+                'text-background-color': p.page,
+                'text-background-opacity': 1,
+                'text-background-padding': 2,
+                'text-background-shape': 'round-rectangle',
+            },
+        },
+        { selector: 'edge[kind = "mysql"], edge[kind = "pgsql"]', style: { 'line-color': p.mysql, 'target-arrow-color': p.mysql } },
+        { selector: 'edge[kind = "redis"]', style: { 'line-color': p.redis, 'target-arrow-color': p.redis } },
+    ]
+}
+
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('scannerGuardFleetMap', () => ({
         selected: null,
+        cy: null,
 
-        init() {
-            const redraw = () => requestAnimationFrame(() => this.draw())
-            new ResizeObserver(redraw).observe(this.$refs.graph)
-            new MutationObserver(redraw).observe(this.$refs.graph, { childList: true, subtree: true, characterData: true })
-            redraw()
+        async init() {
+            const box = this.$refs.cy
+            if (!box) {
+                return // no server yet
+            }
+            await sgLoad(box.dataset.src)
+
+            this.cy = window.cytoscape({
+                container: box,
+                elements: this.elements(),
+                style: sgStyle(sgPalette()),
+                minZoom: 0.2,
+                maxZoom: 2.5,
+                wheelSensitivity: 0.2,
+                boxSelectionEnabled: false,
+            })
+            this.cy.on('tap', 'node[type = "server"]', (event) => {
+                this.selected = event.target.id()
+            })
+            this.layout(false)
+
+            // The 60s poll re-renders the data, not the graph (wire:ignore).
+            new MutationObserver(() => this.update()).observe(this.$refs.elements, { attributes: true, attributeFilter: ['data-elements'] })
+            new MutationObserver(() => this.cy.style(sgStyle(sgPalette()))).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+            new ResizeObserver(() => this.cy.resize()).observe(box)
         },
 
-        open(id) {
-            this.selected = id
+        elements() {
+            return JSON.parse(this.$refs.elements.dataset.elements || '[]')
         },
 
-        draw() {
-            const graph = this.$refs.graph
-            const svg = this.$refs.edges
-            if (!graph || !svg) {
+        // Layers from the servers nothing points to (the apps) down to what they use.
+        layout(animate) {
+            const roots = this.cy.nodes().filter((node) => node.indegree(false) === 0)
+            this.cy.layout({
+                name: 'breadthfirst',
+                directed: true,
+                roots: roots.nonempty() ? roots : undefined,
+                spacingFactor: 1.2,
+                padding: 24,
+                avoidOverlap: true,
+                nodeDimensionsIncludeLabels: true,
+                animate,
+                animationDuration: 300,
+            }).run()
+        },
+
+        fit() {
+            this.cy?.fit(undefined, 24)
+        },
+
+        relayout() {
+            if (this.cy) {
+                this.layout(true)
+            }
+        },
+
+        // Keeps where each node is; lays the graph out again only for a new one.
+        update() {
+            if (!this.cy) {
                 return
             }
-            svg.replaceChildren()
-            if (getComputedStyle(svg).display === 'none') {
-                return
-            }
+            const next = this.elements()
+            const ids = new Set(next.map((element) => element.data.id))
+            let added = false
 
-            const ns = 'http://www.w3.org/2000/svg'
-            const box = graph.getBoundingClientRect()
-            const at = (el) => {
-                const r = el.getBoundingClientRect()
-                return { left: r.left - box.left + graph.scrollLeft, right: r.right - box.left + graph.scrollLeft, mid: r.top - box.top + r.height / 2 }
-            }
-            const node = (id) => graph.querySelector(`[data-node="${CSS.escape(id)}"]`)
-
-            svg.setAttribute('width', graph.scrollWidth)
-            svg.setAttribute('height', graph.scrollHeight)
-
-            for (const edge of JSON.parse(graph.dataset.edges || '[]')) {
-                const from = node(edge.from)
-                const to = node(edge.to)
-                if (!from || !to || from === to) {
-                    continue // a server's own services: listed in its card
+            this.cy.batch(() => {
+                this.cy.elements().filter((element) => !ids.has(element.id())).remove()
+                for (const element of next) {
+                    const current = this.cy.getElementById(element.data.id)
+                    if (current.nonempty()) {
+                        current.data(element.data)
+                    } else {
+                        this.cy.add(element)
+                        added = true
+                    }
                 }
-                const a = at(from)
-                const b = at(to)
-                const forward = b.left >= a.right
-                const x1 = forward ? a.right : a.left
-                const x2 = forward ? b.left : b.right
-                const bend = Math.max(Math.abs(x2 - x1) / 2, 40) * (forward ? 1 : -1)
-
-                const path = document.createElementNS(ns, 'path')
-                path.setAttribute('class', 'sg-map-edge')
-                path.setAttribute('d', `M ${x1} ${a.mid} C ${x1 + bend} ${a.mid}, ${x2 - bend} ${b.mid}, ${x2} ${b.mid}`)
-                svg.append(path)
-
-                const label = document.createElementNS(ns, 'text')
-                label.setAttribute('class', 'sg-map-edge-label')
-                label.setAttribute('x', (x1 + x2) / 2)
-                label.setAttribute('y', (a.mid + b.mid) / 2 - 4)
-                label.setAttribute('text-anchor', 'middle')
-                label.textContent = `${edge.kind || 'tcp'} :${edge.port} · ${edge.systems_count}`
-                svg.append(label)
+            })
+            if (added) {
+                this.layout(true)
             }
         },
     }))

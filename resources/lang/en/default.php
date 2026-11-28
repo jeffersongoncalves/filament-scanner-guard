@@ -253,6 +253,10 @@ return [
         'version' => 'Version',
         'manager' => 'Manager',
         'exposed' => 'exposed',
+        'fit' => 'Fit',
+        'relayout' => 'Rearrange',
+        'hint' => 'Scroll to zoom, drag to move. Tap a server for its details.',
+        'depends_on' => 'Depends on',
         'columns' => [
             'app' => 'Apps',
             'worker' => 'Workers',

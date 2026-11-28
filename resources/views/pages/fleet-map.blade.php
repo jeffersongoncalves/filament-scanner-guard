@@ -46,86 +46,30 @@
 
         {{-- Topology --}}
         <x-filament::section :heading="$t('topology')">
-            @if ($columns === [])
+            @if ($graph === [])
                 <p class="sg-map-muted">{{ $t('no_servers') }}</p>
             @else
-                <div class="sg-map-graph" x-ref="graph" data-edges="{{ json_encode($edges) }}">
-                    <svg class="sg-map-edges" x-ref="edges" aria-hidden="true"></svg>
+                <div class="sg-map-cy-toolbar">
+                    <x-filament::button size="sm" color="gray" icon="heroicon-o-arrows-pointing-out" x-on:click="fit()">{{ $t('fit') }}</x-filament::button>
+                    <x-filament::button size="sm" color="gray" icon="heroicon-o-arrow-path" x-on:click="relayout()">{{ $t('relayout') }}</x-filament::button>
+                    <span class="sg-map-muted">{{ $t('hint') }}</span>
+                </div>
 
-                    <div class="sg-map-columns">
-                        @foreach ($columns as $column => $nodes)
-                            <div class="sg-map-column">
-                                <div class="sg-map-column-title">{{ $t('columns.' . $column) }}</div>
+                {{-- The graph (Cytoscape.js) keeps its own DOM; the 60s poll only refreshes data-elements. --}}
+                <div
+                    class="sg-map-cy"
+                    x-ref="cy"
+                    wire:ignore
+                    role="img"
+                    aria-label="{{ $t('topology') }}: {{ implode(', ', array_values($labels)) }}"
+                    data-src="{{ \Filament\Support\Facades\FilamentAsset::getScriptSrc('cytoscape', 'jeffersongoncalves/filament-scanner-guard') }}"
+                ></div>
+                <div x-ref="elements" data-elements="{{ json_encode($graph) }}" hidden></div>
 
-                                @foreach ($nodes as $node)
-                                    @php($external = $node['type'] !== 'server') {{-- external IPs and servers a filter leaves out --}}
-                                    {{-- A fixed tag name, never data: --}}
-                                    <{!! $external ? 'div' : 'button type="button"' !!}
-                                        data-node="{{ $node['id'] }}"
-                                        @class([
-                                            'sg-map-node',
-                                            'sg-map-' . $node['worst_severity'] => $node['worst_severity'] !== null,
-                                            'sg-map-stale' => $node['status'] === 'stale',
-                                            'sg-map-external' => $external,
-                                        ])
-                                        @unless ($external) x-on:click="open($el.dataset.node)" @endunless
-                                    >
-                                        <div class="sg-map-node-head">
-                                            <span>{{ $node['label'] }}</span>
-                                            @if (! $external && $node['role'])
-                                                <x-filament::badge color="gray" size="sm">{{ $node['role'] }}</x-filament::badge>
-                                            @endif
-                                        </div>
-
-                                        @if (! $external)
-                                            <div class="sg-map-muted">{{ $node['ip'] ?? '—' }} · {{ $node['os'] ?? '—' }}</div>
-                                            @if (($node['public_ip'] ?? null) && ! in_array($node['public_ip'], $node['ips'], true))
-                                                <div class="sg-map-muted">{{ __('filament-scanner-guard::default.agent_labels.public_ip') }}: {{ $node['public_ip'] }}</div>
-                                            @endif
-                                            @if (($node['group'] ?? null) || ($node['tags'] ?? []) !== [])
-                                                <div class="sg-map-badges">
-                                                    @if ($node['group'] ?? null)
-                                                        <x-filament::badge color="info" size="sm">{{ $node['group'] }}</x-filament::badge>
-                                                    @endif
-                                                    @foreach ($node['tags'] ?? [] as $nodeTag)
-                                                        <x-filament::badge color="gray" size="sm">{{ $nodeTag }}</x-filament::badge>
-                                                    @endforeach
-                                                </div>
-                                            @endif
-                                        @endif
-
-                                        @if ($node['status'] === 'stale')
-                                            <div class="sg-map-muted">{{ $t('stale', ['time' => $node['collected']?->diffForHumans() ?? '—']) }}</div>
-                                        @endif
-
-                                        @if ($node['services'] !== [])
-                                            <ul class="sg-map-items">
-                                                @foreach ($node['services'] as $service)
-                                                    <li @class(['sg-map-exposed' => $service['exposed']])>● {{ $service['name'] }}{{ $service['port'] ? ' :' . $service['port'] : '' }}</li>
-                                                @endforeach
-                                            </ul>
-                                        @endif
-
-                                        @if ($node['systems'] !== [])
-                                            <ul class="sg-map-items">
-                                                @foreach ($node['systems'] as $system)
-                                                    <li>◆ {{ $system['domain'] ?? $system['stack'] ?? $system['root'] }}@if ($system['domain'] && $system['stack']) <span class="sg-map-muted">{{ $system['stack'] }}</span>@endif</li>
-                                                @endforeach
-                                            </ul>
-                                        @endif
-
-                                        @if ($node['outgoing'] !== [])
-                                            <ul class="sg-map-items sg-map-outgoing">
-                                                @foreach ($node['outgoing'] as $out)
-                                                    <li>→ {{ $out['to'] }} <span class="sg-map-muted">{{ $out['kind'] }} :{{ $out['port'] }} · {{ $out['count'] }}</span></li>
-                                                @endforeach
-                                            </ul>
-                                        @endif
-                                    </{!! $external ? 'div' : 'button' !!}>
-                                @endforeach
-                            </div>
-                        @endforeach
-                    </div>
+                <div class="sg-map-legend">
+                    <span><i class="sg-map-swatch sg-map-swatch-critical"></i>{{ $t('severities.critical') }}</span>
+                    <span><i class="sg-map-swatch sg-map-swatch-high"></i>{{ $t('severities.high') }} / {{ $t('severities.medium') }}</span>
+                    <span><i class="sg-map-swatch sg-map-swatch-external"></i>{{ $t('columns.external') }}</span>
                 </div>
             @endif
         </x-filament::section>
@@ -163,8 +107,59 @@
                         </div>
 
                         <div class="sg-map-muted">
-                            {{ $node['cpu_cores'] ?? '—' }} {{ $t('metrics.cores') }} · {{ $node['mem_gb'] ?? '—' }} GB · {{ implode(', ', $node['ips']) }}
+                            {{ $node['role'] ?? '—' }} · {{ $node['os'] ?? '—' }} · {{ $node['cpu_cores'] ?? '—' }} {{ $t('metrics.cores') }} · {{ $node['mem_gb'] ?? '—' }} GB · {{ implode(', ', $node['ips']) }}
+                            @if ($node['public_ip'] ?? null)
+                                · {{ __('filament-scanner-guard::default.agent_labels.public_ip') }}: {{ $node['public_ip'] }}
+                            @endif
                         </div>
+
+                        @if (($node['group'] ?? null) || ($node['tags'] ?? []) !== [])
+                            <div class="sg-map-badges">
+                                @if ($node['group'] ?? null)
+                                    <x-filament::badge color="info" size="sm">{{ $node['group'] }}</x-filament::badge>
+                                @endif
+                                @foreach ($node['tags'] ?? [] as $nodeTag)
+                                    <x-filament::badge color="gray" size="sm">{{ $nodeTag }}</x-filament::badge>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if ($node['status'] === 'stale')
+                            <div class="sg-map-muted">{{ $t('stale', ['time' => $node['collected']?->diffForHumans() ?? '—']) }}</div>
+                        @endif
+
+                        @if ($node['services'] !== [])
+                            <div>
+                                <div class="sg-map-column-title">{{ $t('services') }}</div>
+                                <ul class="sg-map-items">
+                                    @foreach ($node['services'] as $service)
+                                        <li @class(['sg-map-exposed' => $service['exposed']])>● {{ $service['name'] }}{{ $service['port'] ? ' :' . $service['port'] : '' }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        @if ($node['systems'] !== [])
+                            <div>
+                                <div class="sg-map-column-title">{{ $t('systems') }}</div>
+                                <ul class="sg-map-items">
+                                    @foreach ($node['systems'] as $system)
+                                        <li>◆ {{ $system['domain'] ?? $system['stack'] ?? $system['root'] }}@if ($system['domain'] && $system['stack']) <span class="sg-map-muted">{{ $system['stack'] }}</span>@endif</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        @if ($node['outgoing'] !== [])
+                            <div>
+                                <div class="sg-map-column-title">{{ $t('depends_on') }}</div>
+                                <ul class="sg-map-items">
+                                    @foreach ($node['outgoing'] as $out)
+                                        <li>→ {{ $out['to'] }} <span class="sg-map-muted">{{ $out['kind'] }} :{{ $out['port'] }} · {{ $out['count'] }}</span></li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
                         <div>
                             <div class="sg-map-column-title">{{ $t('findings') }}</div>

@@ -91,20 +91,23 @@ it('shows the cards, the servers by role, the findings and the services', functi
         ->and(collect($data['findings'])->pluck('severity')->all())->toBe(['critical', 'high', 'high'])
         ->and($data['services'])->toHaveCount(3);
 
-    $page->assertSeeInOrder([
-        __('filament-scanner-guard::default.map.servers'),
-        __('filament-scanner-guard::default.map.columns.app'),
-        'app-01.internal',
-        '● nginx :443',
-        '◆ shop.test',
-        '→ db-01',
-        __('filament-scanner-guard::default.map.columns.db'),
-        'db-01',
-        __('filament-scanner-guard::default.map.columns.external'),
-        '203.0.113.9',
-    ])
+    // The graph: a node per server or external IP, an edge per dependency between two of them.
+    $nodes = collect($data['graph'])->where('group', 'nodes')->keyBy('data.id');
+    $edges = collect($data['graph'])->where('group', 'edges')->pluck('data');
+
+    expect($nodes->keys()->sort()->values()->all())->toBe(['app-01', 'db-01', 'external:203.0.113.9'])
+        ->and($nodes['app-01']['data'])->toMatchArray(['label' => "app-01.internal\n10.0.0.10 · app\n● 2  ◆ 1", 'type' => 'server', 'severity' => 'high', 'stale' => false])
+        ->and($nodes['db-01']['data'])->toMatchArray(['type' => 'server', 'severity' => 'critical'])
+        ->and($nodes['external:203.0.113.9']['data'])->toMatchArray(['label' => '203.0.113.9', 'type' => 'external'])
+        ->and($edges->map(fn (array $e): string => $e['source'].' > '.$e['target'].' '.$e['label'])->sort()->values()->all())->toBe([
+            'app-01 > db-01 mysql :3306 · 1',
+            'app-01 > external:203.0.113.9 http :443 · 1',
+        ]);
+
+    // The details panel of each server, then the findings and services.
+    $page->assertSeeInOrder(['app-01.internal', '● nginx :443', '◆ shop.test', '→ db-01'])
         ->assertSeeInOrder(['mysqld listens on every address', 'MySQL 5.7 is out of support'])
-        ->assertSee(['0.0.0.0 port 9000', '5.7.42', 'sg-map-critical', 'sg-map-high', 'sg-map-exposed', 'wire:poll.60s'], false);
+        ->assertSee(['sg-map-cy', 'data-elements=', '0.0.0.0 port 9000', '5.7.42', 'sg-map-exposed', 'wire:poll.60s'], false);
 });
 
 it('dims a stale server and says when its last snapshot arrived', function () {
@@ -112,9 +115,11 @@ it('dims a stale server and says when its last snapshot arrived', function () {
 
     $this->travel(16)->minutes();
 
-    Livewire::test(FleetMapPage::class)
-        ->assertSee('sg-map-stale', false)
+    $page = Livewire::test(FleetMapPage::class)
         ->assertSee(__('filament-scanner-guard::default.map.stale', ['time' => now()->subMinutes(16)->diffForHumans()]));
+
+    expect(collect(invade($page->instance())->getViewData()['graph'])->where('group', 'nodes')->where('data.type', 'server')->pluck('data.stale')->unique()->all())
+        ->toBe([true]);
 });
 
 it('says when no server sent a snapshot yet', function () {
@@ -134,7 +139,12 @@ it('escapes what the agents send', function () {
         ->assertSee('&lt;img src=x onerror=alert(2)&gt;', false);
 });
 
-it('registers its stylesheet and script', function () {
+it('registers its stylesheet and script, and Cytoscape only on request', function () {
+    $scripts = collect(FilamentAsset::getScripts(['jeffersongoncalves/filament-scanner-guard']))->keyBy(fn ($script) => $script->getId());
+
     expect(FilamentAsset::getStyles(['jeffersongoncalves/filament-scanner-guard']))->toHaveCount(1)
-        ->and(FilamentAsset::getScripts(['jeffersongoncalves/filament-scanner-guard']))->toHaveCount(1);
+        ->and($scripts->keys()->sort()->values()->all())->toBe(['cytoscape', 'filament-scanner-guard'])
+        ->and($scripts['filament-scanner-guard']->isLoadedOnRequest())->toBeFalse()
+        ->and($scripts['cytoscape']->isLoadedOnRequest())->toBeTrue()
+        ->and(FilamentAsset::getScriptSrc('cytoscape', 'jeffersongoncalves/filament-scanner-guard'))->toContain('cytoscape');
 });
