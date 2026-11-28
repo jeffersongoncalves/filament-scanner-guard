@@ -299,6 +299,7 @@ return [
         'saved' => 'Saved.',
         'no_group' => 'No group',
         'public_ip' => 'Public IP',
+        'egress_ip' => 'Egress IP',
         'all_groups' => 'All groups',
         'all_tags' => 'All tags',
     ],

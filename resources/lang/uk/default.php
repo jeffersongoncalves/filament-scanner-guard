@@ -299,6 +299,7 @@ return [
         'saved' => 'Збережено.',
         'no_group' => 'Без групи',
         'public_ip' => 'Зовнішній IP',
+        'egress_ip' => 'Вихідний IP',
         'all_groups' => 'Усі групи',
         'all_tags' => 'Усі мітки',
     ],

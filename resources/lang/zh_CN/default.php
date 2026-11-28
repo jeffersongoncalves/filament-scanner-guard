@@ -299,6 +299,7 @@ return [
         'saved' => '已保存。',
         'no_group' => '无分组',
         'public_ip' => '公网 IP',
+        'egress_ip' => '出口 IP',
         'all_groups' => '全部分组',
         'all_tags' => '全部标签',
     ],

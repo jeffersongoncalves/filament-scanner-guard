@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentResource\Pages\ListScannerGuardAgents;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
+use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -47,4 +48,24 @@ it('lists agents with their status and filters online / offline', function () {
         ->filterTable('status', false)
         ->assertCanSeeTableRecords([$offline])
         ->assertCanNotSeeTableRecords([$online]);
+});
+
+it('shows every public IP a server answers on, and the one it leaves from', function () {
+    if (! Schema::hasColumn('scanner_guard_agents', 'egress_ip')) {
+        $this->markTestSkipped('The installed core has no egress IP (2.15+).');
+    }
+    config()->set('scanner-guard.http.server.enabled', true);
+    config()->set('scanner-guard.inventory.public_ips', ['web-1' => ['198.51.100.10', '198.51.100.11']]);
+
+    $agent = ScannerGuardAgent::create(['source' => 'web-1', 'public_ip' => '198.51.100.10', 'egress_ip' => '203.0.113.121', 'last_seen_at' => now()]);
+
+    // Core 2.16+ reads the list from the config; before, the stored one only.
+    $public = method_exists(ScannerGuard::class, 'agentPublicIps')
+        ? ['198.51.100.10', '198.51.100.11']
+        : ['198.51.100.10'];
+
+    Livewire::test(ListScannerGuardAgents::class)
+        ->assertTableColumnStateSet('public_ip', $public, $agent)
+        ->assertTableColumnStateSet('egress_ip', '203.0.113.121', $agent)
+        ->assertSee($public);
 });
