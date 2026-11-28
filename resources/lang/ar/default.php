@@ -208,6 +208,9 @@ return [
         'report' => 'التقرير',
         'requested_at' => 'طُلب',
         'completed_at' => 'أُجيب',
+        'requested_by' => 'طلبه',
+        'servers' => 'الخوادم',
+        'blocked_on' => 'محظور على',
         'statuses' => [
             'waiting' => 'بالانتظار',
             'running' => 'قيد التنفيذ',

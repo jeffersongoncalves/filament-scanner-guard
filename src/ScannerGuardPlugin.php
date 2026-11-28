@@ -20,11 +20,13 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentResource
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentRuleResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBlocklistResource;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequestResource;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentNginxRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentRule;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
 
 class ScannerGuardPlugin implements Plugin
 {
@@ -87,6 +89,10 @@ class ScannerGuardPlugin implements Plugin
 
         if (class_exists(ScannerGuardAgentDiagnosis::class)) {
             $panel->resources([ScannerGuardAgentDiagnosisResource::class]);
+        }
+
+        if (class_exists(ScannerGuardDiagnosisRequest::class)) {
+            $panel->resources([ScannerGuardDiagnosisRequestResource::class]);
         }
 
         // Outside the auth middleware, like the login page.
@@ -317,6 +323,17 @@ class ScannerGuardPlugin implements Plugin
         return (bool) config('scanner-guard.http.server.enabled', false)
             && class_exists(ScannerGuardAgentDiagnosis::class)
             && once(fn (): bool => Schema::hasTable((new ScannerGuardAgentDiagnosis)->getTable()));
+    }
+
+    /**
+     * Diagnoses grouped per request, one row per IP asked (core 2.11+, after
+     * its diagnosis_requests migration). Before it, the per-server list stays.
+     */
+    public static function groupsDiagnoses(): bool
+    {
+        return static::receivesAgentDiagnoses()
+            && class_exists(ScannerGuardDiagnosisRequest::class)
+            && once(fn (): bool => Schema::hasTable((new ScannerGuardDiagnosisRequest)->getTable()));
     }
 
     /**

@@ -208,6 +208,9 @@ return [
         'report' => 'Hisobot',
         'requested_at' => 'So\'ralgan',
         'completed_at' => 'Javob berilgan',
+        'requested_by' => 'So\'ragan',
+        'servers' => 'Serverlar',
+        'blocked_on' => 'Bloklangan joy',
         'statuses' => [
             'waiting' => 'Kutilmoqda',
             'running' => 'Bajarilmoqda',
