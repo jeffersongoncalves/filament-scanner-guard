@@ -253,6 +253,10 @@ return [
         'version' => 'Versiya',
         'manager' => 'İdarəedici',
         'exposed' => 'açıq',
+        'fit' => 'Ekrana sığdır',
+        'relayout' => 'Yenidən düz',
+        'hint' => 'Böyütmək üçün sürüşdürün, hərəkət etdirmək üçün dartın. Təfərrüatlar üçün serverə toxunun.',
+        'depends_on' => 'Asılıdır',
         'columns' => [
             'app' => 'Tətbiqlər',
             'worker' => 'Worker-lər',

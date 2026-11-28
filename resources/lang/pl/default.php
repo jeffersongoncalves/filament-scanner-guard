@@ -253,6 +253,10 @@ return [
         'version' => 'Wersja',
         'manager' => 'Menedżer',
         'exposed' => 'wystawiona',
+        'fit' => 'Dopasuj',
+        'relayout' => 'Rozmieść ponownie',
+        'hint' => 'Przewiń, aby powiększyć, przeciągnij, aby przesunąć. Dotknij serwera, aby zobaczyć szczegóły.',
+        'depends_on' => 'Zależy od',
         'columns' => [
             'app' => 'Aplikacje',
             'worker' => 'Workery',
