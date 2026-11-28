@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Auth\User;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnoses\ScannerGuardAgentDiagnosisResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\Pages\ListScannerGuardDiagnosisRequests;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\Pages\ViewScannerGuardDiagnosisRequest;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\ScannerGuardDiagnosisRequestResource;
 use JeffersonGoncalves\ScannerGuard\Facades\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
@@ -42,9 +43,15 @@ it('records who asked and shows what each server answered', function () {
         ->assertCanSeeTableRecords([$request])
         ->assertTableColumnStateSet('status', '1/2', $request)
         ->assertSee(['203.0.113.9', 'Ana'])
-        ->mountTableAction('view', $request)
-        ->assertMountedActionModalSee(['web-1', 'web-2', 'BLOCKED on this server by: fail2ban', 'Done', 'Waiting'])
-        ->assertMountedActionModalDontSeeHtml('<script>');
+        ->assertTableActionHasUrl('view', ScannerGuardDiagnosisRequestResource::getUrl('view', ['record' => $request]), $request);
+
+    // A page, one collapsed section per server with its status and verdict in the header.
+    Livewire::test(ViewScannerGuardDiagnosisRequest::class, ['record' => $request->getKey()])
+        ->assertOk()
+        ->assertSeeInOrder(['web-1', 'Done · BLOCKED on this server by: fail2ban', 'web-2', 'Waiting'])
+        ->assertSeeHtml('&lt;script&gt;')
+        ->assertDontSeeHtml("\n<script>")
+        ->assertSeeHtml('collapsed');
 });
 
 it('filters the requests by server', function () {

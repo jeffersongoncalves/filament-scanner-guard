@@ -187,6 +187,16 @@ When a client can't reach a site, **Diagnose an IP** (on the **Diagnoses** and *
 
 Each agent (2.8.0+) answers within a pull; the list refreshes every 10 seconds and shows each server's status and verdict side by side (`BLOCKED on this server by: fail2ban`, or `Nothing on this server blocks ...`), so a server that blocks the client stands out from a network problem in between. **View** shows the full report. The IP and the report are stored encrypted and pruned after `retention_days`.
 
+### Agent updates, public IP, groups and tags (central app, core 2.13+)
+
+Each needs its core migration; until then nothing shows.
+
+- **Update agents** (`add_update_to_scanner_guard_agents_table`, agents 2.14.0+): a header action on the **Agents** page asks the chosen servers to update to a release, the latest from GitHub filled in. Each agent installs it in its next pull (from the scanner-guard-agent GitHub releases, checksum checked, never a downgrade) and restarts; the **Update** column shows `→ 2.15.0` while it is on the way and **Update failed**, with the agent's error in the tooltip, when it couldn't.
+- **Public IP** (`add_public_ip_to_scanner_guard_agents_table`): where each agent's requests come from, its only public address behind a NAT. A column on the Agents page, and on the fleet map's cards when it isn't one of the server's own addresses.
+- **Groups and tags** (`add_labels_to_scanner_guard_agents_table`): **Group and tags** on each agent's row sets them (existing ones suggested); the Agents page groups by group and filters by group or tag, and the fleet map gets the same two filters (kept in the URL), naming the servers a filter leaves out that the shown ones depend on.
+
+The **Diagnoses** view is now a page: the request on top, then one collapsed section per server with its status and verdict in the header, the report inside.
+
 ### Fleet map (central app, core 2.12+)
 
 With agents 2.13.0+ sending server snapshots, the **Fleet map** page (`{panel path}/scanner-guard-map`) draws the fleet from the core's inventory. Run its `add_inventory_to_scanner_guard_agents` and `create_scanner_guard_inventory_tables` migrations and keep a queue worker running; with `http.server.enabled` the page shows up.
