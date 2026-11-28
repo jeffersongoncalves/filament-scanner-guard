@@ -9,8 +9,11 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\ScannerGuardAgentResource;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Topology;
+use Livewire\Attributes\Url;
 
 /**
  * The fleet map (core 2.12+): the servers that send snapshots in columns by
@@ -28,6 +31,13 @@ class FleetMapPage extends Page
         'db' => ['db'],
         'external' => ['external'],
     ];
+
+    /** Narrow the map to a group or a tag (core 2.13+ labels), kept in the URL. */
+    #[Url]
+    public ?string $group = null;
+
+    #[Url]
+    public ?string $tag = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
@@ -60,7 +70,8 @@ class FleetMapPage extends Page
      */
     protected function getViewData(): array
     {
-        $map = app(Topology::class)->build();
+        $labels = ScannerGuardPlugin::labelsAgents();
+        $map = $labels ? app(Topology::class)->build($this->group ?: null, $this->tag ?: null) : app(Topology::class)->build();
 
         $label = [];
         foreach ($map['nodes'] as $node) {
@@ -112,6 +123,8 @@ class FleetMapPage extends Page
             'findings' => $map['findings'],
             'services' => $services,
             'labels' => $label,
+            'groups' => $labels ? ScannerGuardAgentResource::groups() : [],
+            'tags' => $labels ? ScannerGuardAgent::allTags() : [],
         ];
     }
 }
