@@ -187,6 +187,16 @@ When a client can't reach a site, **Diagnose an IP** (on the **Diagnoses** and *
 
 Each agent (2.8.0+) answers within a pull; the list refreshes every 10 seconds and shows each server's status and verdict side by side (`BLOCKED on this server by: fail2ban`, or `Nothing on this server blocks ...`), so a server that blocks the client stands out from a network problem in between. **View** shows the full report. The IP and the report are stored encrypted and pruned after `retention_days`.
 
+### Fleet map (central app, core 2.12+)
+
+With agents 2.13.0+ sending server snapshots, the **Fleet map** page (`{panel path}/scanner-guard-map`) draws the fleet from the core's inventory. Run its `add_inventory_to_scanner_guard_agents` and `create_scanner_guard_inventory_tables` migrations and keep a queue worker running; with `http.server.enabled` the page shows up.
+
+- **Cards**: servers, systems, exposed services (bound to every address outside 80/443) and severe findings (critical and high), in red when above zero.
+- **Topology**: servers in columns by role (app and legacy, workers, databases, then the external IPs they depend on), each card holding its services (●) and systems (◆), with an edge per dependency labeled `kind :port · N` (N: the systems behind it). A red border marks a critical finding, orange a high or medium one; a stale server (no snapshot for 3 intervals) is dimmed with the time of its last one. Click or tap a server for its metrics, collection time and findings. Below 720px the graph becomes stacked cards, each listing its `→ destination`s.
+- **Findings** and **Services** tables, worst first, exposed binds highlighted.
+
+It refreshes every 60 seconds and follows the panel's light and dark themes. Its stylesheet and script are Filament assets: `php artisan filament:assets` publishes them (Filament runs it on `filament:upgrade`).
+
 ### Public status page (central app)
 
 A status page anyone can open without logging in, off by default:
@@ -231,6 +241,9 @@ composer test
 
 # Format code
 composer format
+
+# Rebuild resources/dist/filament-scanner-guard.css from resources/css/index.css
+pnpm install && pnpm run build
 ```
 
 ## Changelog
