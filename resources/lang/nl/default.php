@@ -253,6 +253,10 @@ return [
         'version' => 'Versie',
         'manager' => 'Beheerder',
         'exposed' => 'blootgesteld',
+        'fit' => 'Passend maken',
+        'relayout' => 'Opnieuw schikken',
+        'hint' => 'Scroll om te zoomen, sleep om te verplaatsen. Tik op een server voor details.',
+        'depends_on' => 'Hangt af van',
         'columns' => [
             'app' => 'Applicaties',
             'worker' => 'Workers',
