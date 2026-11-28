@@ -41,6 +41,32 @@ it('counts bans per day over the last 14 days', function () {
         ->and(array_sum($data['datasets'][0]['data']))->toBe(3);
 });
 
+it('stacks the bans of each day by reason, most frequent first', function () {
+    createBan(['reason' => 'web_attack', 'banned_at' => now()->subDays(1)]);
+    createBan(['reason' => 'web_attack', 'banned_at' => now()->subDays(1)]);
+    createBan(['reason' => 'web_attack']);
+    createBan(['reason' => 'ssh_bruteforce', 'banned_at' => now()->subDays(1)]);
+    createBan(['reason' => 'ssh_bruteforce']);
+    createBan(['banned_at' => now()->subDays(3)]); // scanner_path
+
+    $data = chartData(BansPerDayChart::class);
+    $series = collect($data['datasets'])->mapWithKeys(fn (array $set): array => [$set['label'] => array_slice($set['data'], -4)])->all();
+
+    expect(array_keys($series))->toBe(['web_attack', 'ssh_bruteforce', __('filament-scanner-guard::default.reason.scanner_path')])
+        ->and($series['web_attack'])->toBe([0, 0, 2, 1])
+        ->and($series['ssh_bruteforce'])->toBe([0, 0, 1, 1])
+        ->and($series[__('filament-scanner-guard::default.reason.scanner_path')])->toBe([1, 0, 0, 0])
+        ->and(collect($data['datasets'])->pluck('stack')->unique()->all())->toBe(['bans'])
+        ->and(collect($data['datasets'])->pluck('backgroundColor')->unique())->toHaveCount(3);
+});
+
+it('draws no series without bans', function () {
+    $data = chartData(BansPerDayChart::class);
+
+    expect($data['labels'])->toHaveCount(14)
+        ->and($data['datasets'])->toBe([]);
+});
+
 it('keeps past days on the chart after purging expired bans', function () {
     createBan(['banned_at' => now()->subDays(5), 'expires_at' => now()->subDays(4)]);
     createBan(['banned_at' => now()->subDays(5), 'expires_at' => now()->subDays(4)]);
