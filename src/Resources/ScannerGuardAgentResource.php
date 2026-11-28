@@ -2,11 +2,16 @@
 
 namespace JeffersonGoncalves\Filament\ScannerGuard\Resources;
 
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Tables\Actions\Action;
 use Filament\Tables\Actions\DeleteAction;
 use Filament\Tables\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
@@ -40,9 +45,35 @@ class ScannerGuardAgentResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $labels = ScannerGuardPlugin::labelsAgents();
+
         return ScannerGuardPlugin::get()->applyRecordActions($table, [
+            // Core 2.13+ with its add_labels migration.
+            Action::make('labels')
+                ->label(__('filament-scanner-guard::default.agent_labels.edit'))
+                ->icon('heroicon-o-tag')
+                ->color('gray')
+                ->visible($labels)
+                ->fillForm(fn (ScannerGuardAgent $record): array => ['group' => $record->group, 'tags' => $record->tags ?? []])
+                ->form([
+                    TextInput::make('group')
+                        ->label(__('filament-scanner-guard::default.agent_labels.group'))
+                        ->maxLength(100)
+                        ->datalist(fn (): array => static::groups()),
+                    TagsInput::make('tags')
+                        ->label(__('filament-scanner-guard::default.agent_labels.tags'))
+                        ->suggestions(fn (): array => ScannerGuardAgent::allTags()),
+                ])
+                ->action(fn (ScannerGuardAgent $record, array $data) => $record->update(['group' => $data['group'] ?? null, 'tags' => $data['tags'] ?? []]))
+                ->successNotificationTitle(__('filament-scanner-guard::default.agent_labels.saved')),
             DeleteAction::make(),
         ])
+            ->groups($labels ? [
+                Group::make('group')
+                    ->label(__('filament-scanner-guard::default.agent_labels.group'))
+                    ->getTitleFromRecordUsing(fn (ScannerGuardAgent $record): string => $record->group ?? __('filament-scanner-guard::default.agent_labels.no_group')),
+            ] : [])
+            ->defaultGroup($labels ? 'group' : null)
             ->columns([
                 TextColumn::make('source')
                     ->label(__('filament-scanner-guard::default.agents.source'))
@@ -50,6 +81,12 @@ class ScannerGuardAgentResource extends Resource
                     ->color('info')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('tags')
+                    ->label(__('filament-scanner-guard::default.agent_labels.tags'))
+                    ->visible($labels)
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('—'),
                 TextColumn::make('status')
                     ->label(__('filament-scanner-guard::default.agents.status'))
                     ->state(fn (ScannerGuardAgent $record): bool => $record->isOnline())
@@ -60,6 +97,19 @@ class ScannerGuardAgentResource extends Resource
                     ->label(__('filament-scanner-guard::default.agents.version'))
                     ->fontFamily('mono')
                     ->placeholder('—'),
+                // Core 2.13+ with its add_update migration: where an update asked of the agent stands.
+                TextColumn::make('update')
+                    ->label(__('filament-scanner-guard::default.agent_update.column'))
+                    ->visible(fn (): bool => ScannerGuardPlugin::updatesAgents())
+                    ->state(fn (ScannerGuardAgent $record): ?string => match (true) {
+                        filled($record->update_error) => __('filament-scanner-guard::default.agent_update.failed'),
+                        $record->isUpdatePending() => '→ '.$record->update_to,
+                        default => null,
+                    })
+                    ->badge()
+                    ->color(fn (ScannerGuardAgent $record): string => filled($record->update_error) ? 'danger' : 'warning')
+                    ->tooltip(fn (ScannerGuardAgent $record): ?string => $record->update_error)
+                    ->placeholder('—'),
                 // Agent 2.9.0+ with the add_host migration of the core; empty before.
                 TextColumn::make('os')
                     ->label(__('filament-scanner-guard::default.agents.os'))
@@ -69,6 +119,14 @@ class ScannerGuardAgentResource extends Resource
                     ->label(__('filament-scanner-guard::default.agents.addresses'))
                     ->fontFamily('mono')
                     ->listWithLineBreaks()
+                    ->placeholder('—')
+                    ->toggleable(),
+                // Core 2.13+ with its add_public_ip migration: where its requests come from (behind a NAT, its only public address).
+                TextColumn::make('public_ip')
+                    ->label(__('filament-scanner-guard::default.agent_labels.public_ip'))
+                    ->visible(fn (): bool => ScannerGuardPlugin::storesAgentPublicIp())
+                    ->fontFamily('mono')
+                    ->copyable()
                     ->placeholder('—')
                     ->toggleable(),
                 TextColumn::make('rules')
@@ -104,10 +162,29 @@ class ScannerGuardAgentResource extends Resource
                         true: fn (Builder $query): Builder => $query->scopes('online'),
                         false: fn (Builder $query): Builder => $query->scopes('offline'),
                     ),
+                ...($labels ? [
+                    SelectFilter::make('group')
+                        ->label(__('filament-scanner-guard::default.agent_labels.group'))
+                        ->options(fn (): array => array_combine(static::groups(), static::groups()) ?: []),
+                    SelectFilter::make('tag')
+                        ->label(__('filament-scanner-guard::default.agent_labels.tags'))
+                        ->options(fn (): array => array_combine(ScannerGuardAgent::allTags(), ScannerGuardAgent::allTags()) ?: [])
+                        ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null) ? $query : $query->scopes(['withTag' => [(string) $data['value']]])),
+                ] : []),
             ])
             ->bulkActions([
                 DeleteBulkAction::make(),
             ]);
+    }
+
+    /**
+     * Every group in use, sorted.
+     *
+     * @return list<string>
+     */
+    public static function groups(): array
+    {
+        return ScannerGuardAgent::query()->whereNotNull('group')->distinct()->orderBy('group')->pluck('group')->all();
     }
 
     public static function getPages(): array

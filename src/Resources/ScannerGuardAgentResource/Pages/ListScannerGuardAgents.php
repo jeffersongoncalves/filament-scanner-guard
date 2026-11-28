@@ -5,8 +5,10 @@ namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentRe
 use Filament\Resources\Pages\ListRecords;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\DiagnoseIpAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\SetupAgentAction;
+use JeffersonGoncalves\Filament\ScannerGuard\Actions\UpdateAgentsAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnosisResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentResource;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 
 class ListScannerGuardAgents extends ListRecords
@@ -21,6 +23,8 @@ class ListScannerGuardAgents extends ListRecords
                 DiagnoseIpAction::make()
                     ->after(fn () => $this->redirect(ScannerGuardAgentDiagnosisResource::getUrl())),
             ] : []),
+            // Core 2.13+ only: it names the core's update request.
+            ...(defined(ScannerGuardAgent::class.'::RELEASE_VERSION') ? [UpdateAgentsAction::make()] : []),
             SetupAgentAction::make(),
         ];
     }

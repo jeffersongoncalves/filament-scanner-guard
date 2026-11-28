@@ -12,6 +12,23 @@
     color: var(--gray-500);
 }
 
+/* Filters */
+.sg-map-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.sg-map-filters > * {
+    min-width: 12rem;
+}
+
+.sg-map-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
 /* Cards */
 .sg-map-stats {
     display: grid;
