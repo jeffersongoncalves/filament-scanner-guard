@@ -4,9 +4,17 @@
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('scannerGuardFleetMap', () => ({
         selected: null,
+        tab: 'map',
+        severity: '',
+        allServices: false,
 
         init() {
             const redraw = () => requestAnimationFrame(() => this.draw())
+            // A hidden tab measures zero: draw again when the map shows.
+            this.$watch('tab', (tab) => tab === 'map' && this.$nextTick(redraw))
+            if (!this.$refs.graph) {
+                return
+            }
             new ResizeObserver(redraw).observe(this.$refs.graph)
             new MutationObserver(redraw).observe(this.$refs.graph, { childList: true, subtree: true, characterData: true })
             redraw()
@@ -23,7 +31,7 @@ document.addEventListener('alpine:init', () => {
                 return
             }
             svg.replaceChildren()
-            if (getComputedStyle(svg).display === 'none') {
+            if (getComputedStyle(svg).display === 'none' || graph.offsetParent === null) {
                 return
             }
 
@@ -61,7 +69,7 @@ document.addEventListener('alpine:init', () => {
                 label.setAttribute('x', (x1 + x2) / 2)
                 label.setAttribute('y', (a.mid + b.mid) / 2 - 4)
                 label.setAttribute('text-anchor', 'middle')
-                label.textContent = `${edge.kind || 'tcp'} :${edge.port} · ${edge.systems_count}`
+                label.textContent = edge.label
                 svg.append(label)
             }
         },
