@@ -253,6 +253,10 @@ return [
         'version' => 'Version',
         'manager' => 'Verwaltung',
         'exposed' => 'offen',
+        'fit' => 'Einpassen',
+        'relayout' => 'Neu anordnen',
+        'hint' => 'Scrollen zum Zoomen, ziehen zum Verschieben. Server antippen für Details.',
+        'depends_on' => 'Hängt ab von',
         'columns' => [
             'app' => 'Anwendungen',
             'worker' => 'Worker',

@@ -122,6 +122,7 @@ class FleetMapPage extends Page
         return [
             'summary' => $map['summary'],
             'columns' => array_filter($columns),
+            'graph' => static::graphElements($map, $label),
             'edges' => $map['edges'],
             'findings' => $map['findings'],
             'services' => $services,
@@ -129,5 +130,56 @@ class FleetMapPage extends Page
             'groups' => $labels ? ScannerGuardAgentResource::groups() : [],
             'tags' => $labels ? ScannerGuardAgent::allTags() : [],
         ];
+    }
+
+    /**
+     * The map as Cytoscape.js elements: a node per server or external IP, an
+     * edge per dependency between two of them (a server's own services stay
+     * in its details). Plain data, drawn as text by the graph.
+     *
+     * @param  array{nodes: list<array<string, mixed>>, edges: list<array<string, mixed>>}  $map
+     * @param  array<string, string>  $label
+     * @return list<array{group: string, data: array<string, mixed>}>
+     */
+    public static function graphElements(array $map, array $label): array
+    {
+        $elements = [];
+
+        foreach ($map['nodes'] as $node) {
+            $server = $node['type'] === 'server';
+            $sub = $server
+                ? implode(' · ', array_filter([$node['ip'] ?? null, $node['role'] ?? null]))
+                : null;
+            $counts = $server
+                ? trim(($node['services'] !== [] ? '● '.count($node['services']).'  ' : '').($node['systems'] !== [] ? '◆ '.count($node['systems']) : ''))
+                : '';
+
+            $elements[] = ['group' => 'nodes', 'data' => [
+                'id' => $node['id'],
+                'label' => implode("\n", array_filter([$label[$node['id']], $sub, $counts])),
+                'type' => $server ? 'server' : 'external',
+                'severity' => $node['worst_severity'],
+                'stale' => $node['status'] === 'stale',
+            ]];
+        }
+
+        foreach ($map['edges'] as $edge) {
+            if ($edge['from'] === $edge['to'] || ! isset($label[$edge['from']], $label[$edge['to']])) {
+                continue;
+            }
+
+            $kind = $edge['kind'] ?? 'tcp';
+            $elements[] = ['group' => 'edges', 'data' => [
+                // Topology groups edges by these four: stable across polls.
+                'id' => $edge['from'].'>'.$edge['to'].':'.$kind.':'.$edge['port'],
+                'source' => $edge['from'],
+                'target' => $edge['to'],
+                'kind' => $kind,
+                'label' => $kind.' :'.$edge['port'].' · '.$edge['systems_count'],
+                'weight' => (int) $edge['systems_count'],
+            ]];
+        }
+
+        return $elements;
     }
 }

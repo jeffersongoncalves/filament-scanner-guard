@@ -24,6 +24,8 @@ class ScannerGuardServiceProvider extends PackageServiceProvider
         FilamentAsset::register([
             Css::make('filament-scanner-guard', __DIR__.'/../resources/dist/filament-scanner-guard.css'),
             Js::make('filament-scanner-guard', __DIR__.'/../resources/js/filament-scanner-guard.js'),
+            // The fleet map's graph (Cytoscape.js 3.30.2, MIT): only the map page loads it.
+            Js::make('cytoscape', __DIR__.'/../resources/js/vendor/cytoscape.min.js')->loadedOnRequest(),
         ], 'jeffersongoncalves/filament-scanner-guard');
     }
 }
