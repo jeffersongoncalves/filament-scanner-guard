@@ -299,6 +299,7 @@ return [
         'saved' => 'Opgeslagen.',
         'no_group' => 'Geen groep',
         'public_ip' => 'Publiek IP',
+        'egress_ip' => 'Uitgaand IP',
         'all_groups' => 'Alle groepen',
         'all_tags' => 'Alle tags',
     ],

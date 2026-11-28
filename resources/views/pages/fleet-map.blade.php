@@ -108,8 +108,12 @@
 
                         <div class="sg-map-muted">
                             {{ $node['role'] ?? '—' }} · {{ $node['os'] ?? '—' }} · {{ $node['cpu_cores'] ?? '—' }} {{ $t('metrics.cores') }} · {{ $node['mem_gb'] ?? '—' }} GB · {{ implode(', ', $node['ips']) }}
-                            @if ($node['public_ip'] ?? null)
-                                · {{ __('filament-scanner-guard::default.agent_labels.public_ip') }}: {{ $node['public_ip'] }}
+                            @php($publicIps = $node['public_ips'] ?? array_filter([$node['public_ip'] ?? null]))
+                            @if ($publicIps !== [])
+                                · {{ __('filament-scanner-guard::default.agent_labels.public_ip') }}: {{ implode(', ', $publicIps) }}
+                            @endif
+                            @if (($node['egress_ip'] ?? null) && ! in_array($node['egress_ip'], $publicIps, true))
+                                · {{ __('filament-scanner-guard::default.agent_labels.egress_ip') }}: {{ $node['egress_ip'] }}
                             @endif
                         </div>
 
