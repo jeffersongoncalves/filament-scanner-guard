@@ -2,11 +2,8 @@
 
 namespace JeffersonGoncalves\Filament\ScannerGuard\Pages;
 
-use BackedEnum;
 use Filament\Pages\Page;
-use Filament\Panel;
-use Filament\Support\Enums\Width;
-use Filament\Support\Icons\Heroicon;
+use Filament\Support\Enums\MaxWidth;
 use Illuminate\Support\Carbon;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
@@ -29,13 +26,16 @@ class FleetMapPage extends Page
         'external' => ['external'],
     ];
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
+    protected static ?string $navigationIcon = 'heroicon-o-map';
 
-    protected string $view = 'filament-scanner-guard::pages.fleet-map';
+    protected static string $view = 'filament-scanner-guard::pages.fleet-map';
 
-    protected Width|string|null $maxContentWidth = Width::Full;
+    public function getMaxContentWidth(): MaxWidth
+    {
+        return MaxWidth::Full;
+    }
 
-    public static function getSlug(?Panel $panel = null): string
+    public static function getSlug(): string
     {
         return 'scanner-guard-map';
     }
