@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.21.0 - 2026-11-28
+
+- **Fleet map** page (`{panel path}/scanner-guard-map`, core 2.12+ with scanner-guard-agent 2.13.0+): cards, topology by role with each server's services and systems, an edge per dependency labeled `kind :port · N`, borders by worst finding, stale servers dimmed, details panel, stacked cards below 720px, findings and services tables; polled every 60s, light and dark themes. Its stylesheet and script are Filament assets (`php artisan filament:assets`). (#102)
+- The bans per day chart stacks each day by reason. (#102)
+
 ## 2.20.0 - 2026-11-28
 
 - **Diagnoses grouped per IP:** with laravel-scanner-guard 2.11.0 and its `create_scanner_guard_diagnosis_requests_table` migration, the Diagnoses page lists one row per request instead of one per server: requested at, IP, who asked, servers answered, servers that block it. The view lists each server's status, verdict and report. The Diagnose IP action records the panel user's name. Before that core or migration, the per-server list stays. (#97)
@@ -75,6 +80,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
