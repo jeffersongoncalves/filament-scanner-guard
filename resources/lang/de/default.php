@@ -284,6 +284,11 @@ return [
         'failed' => 'Aktualisierung fehlgeschlagen',
     ],
     'agent_labels' => [
+        'keep_group' => 'Leer behält die Gruppe jedes Agenten.',
+        'clear_group' => 'Gruppe entfernen',
+        'add_tags' => 'Tags hinzufügen',
+        'remove_tags' => 'Tags entfernen',
+        'bulk_saved' => ':count Agent aktualisiert.|:count Agenten aktualisiert.',
         'edit' => 'Gruppe und Tags',
         'group' => 'Gruppe',
         'tags' => 'Tags',

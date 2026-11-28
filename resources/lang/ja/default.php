@@ -284,6 +284,11 @@ return [
         'failed' => '更新に失敗',
     ],
     'agent_labels' => [
+        'keep_group' => '空欄なら各エージェントのグループはそのまま。',
+        'clear_group' => 'グループを外す',
+        'add_tags' => 'タグを追加',
+        'remove_tags' => 'タグを外す',
+        'bulk_saved' => ':count 件のエージェントを更新しました。|:count 件のエージェントを更新しました。',
         'edit' => 'グループとタグ',
         'group' => 'グループ',
         'tags' => 'タグ',

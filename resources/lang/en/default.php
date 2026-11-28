@@ -284,6 +284,11 @@ return [
         'failed' => 'Update failed',
     ],
     'agent_labels' => [
+        'keep_group' => 'Blank keeps each agent\'s group.',
+        'clear_group' => 'Remove the group',
+        'add_tags' => 'Add tags',
+        'remove_tags' => 'Remove tags',
+        'bulk_saved' => ':count agent updated.|:count agents updated.',
         'edit' => 'Group and tags',
         'group' => 'Group',
         'tags' => 'Tags',

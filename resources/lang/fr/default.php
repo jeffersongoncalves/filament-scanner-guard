@@ -284,6 +284,11 @@ return [
         'failed' => 'Échec de la mise à jour',
     ],
     'agent_labels' => [
+        'keep_group' => 'Vide conserve le groupe de chaque agent.',
+        'clear_group' => 'Retirer le groupe',
+        'add_tags' => 'Ajouter des étiquettes',
+        'remove_tags' => 'Retirer des étiquettes',
+        'bulk_saved' => ':count agent mis à jour.|:count agents mis à jour.',
         'edit' => 'Groupe et étiquettes',
         'group' => 'Groupe',
         'tags' => 'Étiquettes',
