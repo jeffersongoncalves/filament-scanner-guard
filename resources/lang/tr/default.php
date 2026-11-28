@@ -208,6 +208,9 @@ return [
         'report' => 'Rapor',
         'requested_at' => 'İstendi',
         'completed_at' => 'Yanıtlandı',
+        'requested_by' => 'İsteyen',
+        'servers' => 'Sunucular',
+        'blocked_on' => 'Engellendiği yer',
         'statuses' => [
             'waiting' => 'Bekliyor',
             'running' => 'Çalışıyor',

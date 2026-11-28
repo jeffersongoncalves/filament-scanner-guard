@@ -208,6 +208,9 @@ return [
         'report' => '报告',
         'requested_at' => '请求时间',
         'completed_at' => '回复时间',
+        'requested_by' => '请求人',
+        'servers' => '服务器',
+        'blocked_on' => '已拦截于',
         'statuses' => [
             'waiting' => '等待中',
             'running' => '运行中',

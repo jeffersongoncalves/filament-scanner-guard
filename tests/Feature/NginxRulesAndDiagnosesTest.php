@@ -4,9 +4,11 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnose
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnoses\ScannerGuardAgentDiagnosisResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentNginxRules\Pages\ManageScannerGuardAgentNginxRules;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentNginxRules\ScannerGuardAgentNginxRuleResource;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\Pages\ListScannerGuardDiagnosisRequests;
 use JeffersonGoncalves\ScannerGuard\Facades\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -46,6 +48,10 @@ it('refuses a rule the agent does not know', function () {
 });
 
 it('asks the chosen servers for a diagnosis and shows the verdict', function () {
+    if (class_exists(ScannerGuardDiagnosisRequest::class)) {
+        $this->markTestSkipped('Core 2.11+ lists diagnoses per request (DiagnosisRequestsTest).');
+    }
+
     config()->set('scanner-guard.http.server.enabled', true);
     ScannerGuardAgent::create(['source' => 'web-1', 'last_seen_at' => now()]);
     ScannerGuardAgent::create(['source' => 'web-2', 'last_seen_at' => now()]);
@@ -71,7 +77,8 @@ it('refuses an invalid IP or capture', function (array $data, string $field) {
     config()->set('scanner-guard.http.server.enabled', true);
     ScannerGuardAgent::create(['source' => 'web-1', 'last_seen_at' => now()]);
 
-    Livewire::test(ListScannerGuardAgentDiagnoses::class)
+    // Core 2.11+ lists diagnoses per request: the action lives on that page.
+    Livewire::test(class_exists(ScannerGuardDiagnosisRequest::class) ? ListScannerGuardDiagnosisRequests::class : ListScannerGuardAgentDiagnoses::class)
         ->callAction('diagnoseIp', $data + ['ip' => '203.0.113.9', 'sources' => ['web-1'], 'capture' => 0])
         ->assertHasActionErrors([$field]);
 })->with([

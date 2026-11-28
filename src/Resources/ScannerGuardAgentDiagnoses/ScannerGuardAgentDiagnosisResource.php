@@ -34,7 +34,8 @@ class ScannerGuardAgentDiagnosisResource extends Resource
 
     public static function canAccess(): bool
     {
-        return ScannerGuardPlugin::receivesAgentDiagnoses() && parent::canAccess();
+        // Replaced by the grouped list once the core groups diagnoses per request.
+        return ScannerGuardPlugin::receivesAgentDiagnoses() && ! ScannerGuardPlugin::groupsDiagnoses() && parent::canAccess();
     }
 
     public static function canCreate(): bool
