@@ -299,6 +299,7 @@ return [
         'saved' => 'Zapisano.',
         'no_group' => 'Bez grupy',
         'public_ip' => 'Publiczny IP',
+        'egress_ip' => 'IP wychodzący',
         'all_groups' => 'Wszystkie grupy',
         'all_tags' => 'Wszystkie tagi',
     ],

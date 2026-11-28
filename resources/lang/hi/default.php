@@ -299,6 +299,7 @@ return [
         'saved' => 'सहेजा गया।',
         'no_group' => 'कोई समूह नहीं',
         'public_ip' => 'सार्वजनिक IP',
+        'egress_ip' => 'आउटगोइंग IP',
         'all_groups' => 'सभी समूह',
         'all_tags' => 'सभी टैग',
     ],
