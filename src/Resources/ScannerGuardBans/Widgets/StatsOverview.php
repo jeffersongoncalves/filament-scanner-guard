@@ -29,7 +29,7 @@ class StatsOverview extends BaseWidget
             Stat::make(__('filament-scanner-guard::default.stats.recent_bans', ['days' => $days]), $recent),
         ];
 
-        if (ScannerGuardPlugin::escalationEnabled()) {
+        if (ScannerGuardPlugin::showsOffense()) {
             $stats[] = Stat::make(
                 __('filament-scanner-guard::default.stats.repeat_offenders'),
                 ScannerGuardBan::active()->where('offense', '>', 1)->distinct()->count('ip_hash'),

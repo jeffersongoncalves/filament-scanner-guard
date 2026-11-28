@@ -82,7 +82,7 @@ class ScannerGuardBansTable
                     ->placeholder('—')
                     ->sortable()
                     ->toggleable()
-                    ->visible(fn (): bool => ScannerGuardPlugin::escalationEnabled()),
+                    ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                 TextColumn::make('source')
                     ->label(__('filament-scanner-guard::default.table.source'))
                     ->badge()
@@ -120,7 +120,7 @@ class ScannerGuardBansTable
                     ->label(__('filament-scanner-guard::default.filter.repeat_offenders'))
                     ->toggle()
                     ->query(fn (Builder $query): Builder => $query->where('offense', '>', 1))
-                    ->visible(fn (): bool => ScannerGuardPlugin::escalationEnabled()),
+                    ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                 SelectFilter::make('source')
                     ->label(__('filament-scanner-guard::default.table.source'))
                     ->options(fn (): array => static::sourceOptions())
