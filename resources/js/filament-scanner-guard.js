@@ -87,8 +87,18 @@ document.addEventListener('alpine:init', () => {
         selected: null,
         cy: null,
 
+        // Found in the DOM, not with $refs: Alpine runs init() before it reaches
+        // the children, and the $refs read here would stay empty for good.
+        graph() {
+            return this.$el.querySelector('[data-sg-graph]')
+        },
+
+        elementsNode() {
+            return this.$el.querySelector('[data-sg-elements]')
+        },
+
         async init() {
-            const box = this.$refs.cy
+            const box = this.graph()
             if (!box) {
                 return // no server yet
             }
@@ -100,7 +110,6 @@ document.addEventListener('alpine:init', () => {
                 style: sgStyle(sgPalette()),
                 minZoom: 0.2,
                 maxZoom: 2.5,
-                wheelSensitivity: 0.2,
                 boxSelectionEnabled: false,
             })
             this.cy.on('tap', 'node[type = "server"]', (event) => {
@@ -109,13 +118,13 @@ document.addEventListener('alpine:init', () => {
             this.layout(false)
 
             // The 60s poll re-renders the data, not the graph (wire:ignore).
-            new MutationObserver(() => this.update()).observe(this.$refs.elements, { attributes: true, attributeFilter: ['data-elements'] })
+            new MutationObserver(() => this.update()).observe(this.elementsNode(), { attributes: true, attributeFilter: ['data-elements'] })
             new MutationObserver(() => this.cy.style(sgStyle(sgPalette()))).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
             new ResizeObserver(() => this.cy.resize()).observe(box)
         },
 
         elements() {
-            return JSON.parse(this.$refs.elements.dataset.elements || '[]')
+            return JSON.parse(this.elementsNode()?.dataset.elements || '[]')
         },
 
         // Layers from the servers nothing points to (the apps) down to what they use.
