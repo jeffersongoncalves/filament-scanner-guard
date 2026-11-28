@@ -108,6 +108,30 @@ it('names the site of each worker from its folder', function () {
     $page->assertSee(['queue', '· locacao.test', 'horizon', '· sso']);
 });
 
+it('groups the Cloudflare addresses into one node', function () {
+    mapServer('app-03', [
+        'host' => ['hostname' => 'app-03', 'ips' => ['10.0.0.32'], 'role' => 'app'],
+        'dependencies' => [
+            ['from' => 'php-fpm8.3', 'to_ip' => '104.18.10.251', 'to_port' => 443, 'kind' => 'http'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '2606:4700::6812:bfb', 'to_port' => 443, 'kind' => 'http'],
+            ['from' => 'php-fpm8.3', 'to_ip' => '203.0.113.9', 'to_port' => 443, 'kind' => 'http'],
+        ],
+    ]);
+
+    $page = Livewire::test(FleetMapPage::class);
+    $data = invade($page->instance())->getViewData();
+    $graph = collect($data['graph']);
+
+    expect($graph->where('group', 'nodes')->pluck('data.id')->sort()->values()->all())->toBe(['app-03', 'external:203.0.113.9', FleetMapPage::CLOUDFLARE_NODE])
+        ->and($graph->firstWhere('data.id', FleetMapPage::CLOUDFLARE_NODE)['data'])->toMatchArray(['label' => "Cloudflare\n2 IPs", 'type' => 'cloudflare'])
+        ->and($graph->where('group', 'edges')->pluck('data.label', 'data.target')->all())->toBe([
+            FleetMapPage::CLOUDFLARE_NODE => 'http :443 · 2',
+            'external:203.0.113.9' => 'http :443 · 1',
+        ])
+        ->and(collect(collect($data['columns'])->flatten(1)->firstWhere('id', 'app-03')['outgoing'])->pluck('to')->all())
+        ->toContain('Cloudflare · 104.18.10.251');
+});
+
 it('is hidden until the app receives snapshots', function () {
     config()->set('scanner-guard.http.server.enabled', false);
 
@@ -147,7 +171,10 @@ it('shows the cards, the servers by role, the findings and the services', functi
     // The details panel of each server, then the findings and services.
     $page->assertSeeInOrder(['app-01.internal', '● nginx :443', '◆ shop.test', '→ db-01'])
         ->assertSeeInOrder(['mysqld listens on every address', 'MySQL 5.7 is out of support'])
-        ->assertSee(['sg-map-cy', 'data-elements=', '0.0.0.0 port 9000', '5.7.42', 'sg-map-exposed', 'wire:poll.60s'], false);
+        ->assertSee(['sg-map-cy', 'data-elements=', '0.0.0.0 port 9000', '5.7.42', 'sg-map-exposed', 'wire:poll.60s'], false)
+        // Services grouped per server, collapsed: one <details> each, none open.
+        ->assertSeeInOrder(['<details class="sg-map-group">', 'app-01.internal', '<details class="sg-map-group">', 'db-01'], false)
+        ->assertDontSee('<details class="sg-map-group" open', false);
 });
 
 it('dims a stale server and says when its last snapshot arrived', function () {

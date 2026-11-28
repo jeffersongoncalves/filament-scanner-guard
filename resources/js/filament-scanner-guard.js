@@ -53,6 +53,8 @@ function sgStyle(p) {
         },
         { selector: 'node[type = "server"]', style: { shape: 'round-rectangle' } },
         { selector: 'node[type = "external"]', style: { shape: 'ellipse', 'border-style': 'dashed', color: p.muted, 'font-size': 11 } },
+        // Every Cloudflare address in one node (FleetMapPage::graphElements()).
+        { selector: 'node[type = "cloudflare"]', style: { shape: 'ellipse', 'border-color': '#f38020', 'border-width': 2.5, 'font-size': 11 } },
         { selector: 'node[severity = "critical"]', style: { 'border-color': p.critical, 'border-width': 3 } },
         { selector: 'node[severity = "high"], node[severity = "medium"]', style: { 'border-color': p.warning, 'border-width': 2.5 } },
         { selector: 'node[?stale]', style: { opacity: 0.5 } },
