@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.22.0 - 2026-11-28
+
+Needs laravel-scanner-guard 2.13 and its migrations for the new parts; with an older core they stay hidden.
+
+- **Update agents**: a header action on the Agents page asks the chosen servers to update to a scanner-guard-agent release (the latest from GitHub filled in); the **Update** column shows `→ 2.15.0` while it is on the way and **Update failed**, with the agent's error, when it couldn't. Agents 2.14.0+.
+- **Public IP** column on the Agents page, and on the fleet map's cards when it isn't one of the server's own addresses.
+- **Groups and tags**: a **Group and tags** row action, the Agents page grouped by group and filtered by group or tag, and the same filters on the fleet map (kept in the URL).
+- The **diagnosis request** view is now a page: one collapsed section per server, status and verdict in its header, refreshing every 10s while a server has yet to answer. (#103)
+
 ## 3.21.0 - 2026-11-28
 
 - **Fleet map** page (`{panel path}/scanner-guard-map`, core 2.12+ with scanner-guard-agent 2.13.0+): cards (servers, systems, exposed services, severe findings), the topology in columns by role with each server's services and systems inside its card and an edge per dependency labeled `kind :port · N`, borders by worst finding, stale servers dimmed, a details panel on click or tap, stacked cards below 720px, and the findings and services tables. Refreshes every 60s, light and dark themes. Shows up once the core's inventory migrations ran with `http.server.enabled`; its stylesheet and script are Filament assets (`php artisan filament:assets`). (#100)
@@ -78,6 +87,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
