@@ -58,13 +58,13 @@
                 {{-- The graph (Cytoscape.js) keeps its own DOM; the 60s poll only refreshes data-elements. --}}
                 <div
                     class="sg-map-cy"
-                    x-ref="cy"
+                    data-sg-graph
                     wire:ignore
                     role="img"
                     aria-label="{{ $t('topology') }}: {{ implode(', ', array_values($labels)) }}"
                     data-src="{{ \Filament\Support\Facades\FilamentAsset::getScriptSrc('cytoscape', 'jeffersongoncalves/filament-scanner-guard') }}"
                 ></div>
-                <div x-ref="elements" data-elements="{{ json_encode($graph) }}" hidden></div>
+                <div data-sg-elements data-elements="{{ json_encode($graph) }}" hidden></div>
 
                 <div class="sg-map-legend">
                     <span><i class="sg-map-swatch sg-map-swatch-critical"></i>{{ $t('severities.critical') }}</span>
