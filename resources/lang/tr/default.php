@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Boş: kaldırılana kadar. Bitince bulgu geri gelir ve yeniden uyarır.',
         ],
     ],
+    'reputation' => [
+        'label' => 'İtibar',
+        'malicious' => 'Kötü amaçlı',
+        'suspicious' => 'Şüpheli',
+        'clean' => 'Temiz',
+        'check' => 'İtibarı denetle',
+        'checked' => ':provider’a göre :verdict',
+        'quota' => ':provider kotası doldu, :minutes dk sonra yeniden deneyin',
+        'unavailable' => 'Bu yasağın IP’si artık bilinmiyor (store_details kapalı veya önbellek temizlendi)',
+        'score' => 'puan',
+    ],
 ];

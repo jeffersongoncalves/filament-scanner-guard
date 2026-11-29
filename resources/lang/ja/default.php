@@ -338,4 +338,15 @@ return [
             'expires_at' => '空: 削除されるまで。期限後は検出が戻り、再び通知します。',
         ],
     ],
+    'reputation' => [
+        'label' => 'レピュテーション',
+        'malicious' => '悪意あり',
+        'suspicious' => '疑わしい',
+        'clean' => 'クリーン',
+        'check' => 'レピュテーションを確認',
+        'checked' => ':provider によると :verdict',
+        'quota' => ':provider のクォータを使い切りました。:minutes 分後に再試行してください',
+        'unavailable' => 'このブロックの IP はもう不明です（store_details が無効、またはキャッシュが消去されました）',
+        'score' => 'スコア',
+    ],
 ];

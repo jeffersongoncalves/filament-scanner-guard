@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Empty: until removed. Once it ends, the finding comes back and alerts again.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputation',
+        'malicious' => 'Malicious',
+        'suspicious' => 'Suspicious',
+        'clean' => 'Clean',
+        'check' => 'Check reputation',
+        'checked' => ':verdict according to :provider',
+        'quota' => 'The :provider quota is full, try again in :minutes min',
+        'unavailable' => 'The IP of this ban is no longer known (store_details off, or the cache was cleared)',
+        'score' => 'score',
+    ],
 ];
