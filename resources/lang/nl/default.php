@@ -29,6 +29,7 @@ return [
         'is_active' => 'Actief',
         'offense' => 'Overtreding',
         'source' => 'Bron',
+        'host' => 'Site',
         'local' => 'Lokaal',
         'path' => 'Pad',
         'evidence' => 'Logregels',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Bans per dag (laatste :days dagen)',
         'bans_by_reason' => 'Bans per reden',
         'bans_by_source' => 'Bans per bron',
+        'bans_by_host' => 'Blokkeringen per site',
+        'bans' => 'Blokkeringen',
         'top_matched_values' => 'Top overeenkomende waarden',
     ],
     'infolist' => [

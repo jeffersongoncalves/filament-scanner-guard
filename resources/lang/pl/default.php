@@ -29,6 +29,7 @@ return [
         'is_active' => 'Aktywna',
         'offense' => 'Wykroczenie',
         'source' => 'Źródło',
+        'host' => 'Witryna',
         'local' => 'Lokalny',
         'path' => 'Ścieżka',
         'evidence' => 'Wiersze logu',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Blokady dziennie (ostatnie :days dni)',
         'bans_by_reason' => 'Blokady według powodu',
         'bans_by_source' => 'Blokady według źródła',
+        'bans_by_host' => 'Blokady według witryny',
+        'bans' => 'Blokady',
         'top_matched_values' => 'Najczęstsze dopasowane wartości',
     ],
     'infolist' => [

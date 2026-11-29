@@ -29,6 +29,7 @@ return [
         'is_active' => 'Faol',
         'offense' => 'Qoidabuzarlik',
         'source' => 'Manba',
+        'host' => 'Sayt',
         'local' => 'Mahalliy',
         'path' => 'Yoʻl',
         'evidence' => 'Jurnal qatorlari',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Kunlik blokirovkalar (soʻnggi :days kun)',
         'bans_by_reason' => 'Sabab boʻyicha blokirovkalar',
         'bans_by_source' => 'Manba boʻyicha blokirovkalar',
+        'bans_by_host' => 'Saytlar bo‘yicha bloklar',
+        'bans' => 'Bloklar',
         'top_matched_values' => 'Eng koʻp mos kelgan qiymatlar',
     ],
     'infolist' => [
