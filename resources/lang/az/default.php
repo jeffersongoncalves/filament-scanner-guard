@@ -29,6 +29,7 @@ return [
         'is_active' => 'Aktiv',
         'offense' => 'Pozuntu',
         'source' => 'Mənbə',
+        'host' => 'Sayt',
         'local' => 'Yerli',
         'path' => 'Yol',
         'evidence' => 'Jurnal sətirləri',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Günlük banlar (son :days gün)',
         'bans_by_reason' => 'Səbəbə görə banlar',
         'bans_by_source' => 'Mənbəyə görə banlar',
+        'bans_by_host' => 'Sayta görə qadağalar',
+        'bans' => 'Qadağalar',
         'top_matched_values' => 'Top uyğun dəyərlər',
     ],
     'infolist' => [

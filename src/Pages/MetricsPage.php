@@ -7,6 +7,7 @@ use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Support\Icons\Heroicon;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets\BansByHostChart;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets\BansByReasonChart;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets\BansBySourceChart;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets\BansPerDayChart;
@@ -47,6 +48,7 @@ class MetricsPage extends Page
             BansPerDayChart::class,
             BansByReasonChart::class,
             BansBySourceChart::class,
+            BansByHostChart::class,
             TopMatchedValuesChart::class,
         ];
     }

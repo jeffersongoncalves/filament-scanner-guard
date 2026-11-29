@@ -29,6 +29,7 @@ return [
         'is_active' => 'Активен',
         'offense' => 'Нарушение',
         'source' => 'Источник',
+        'host' => 'Сайт',
         'local' => 'Локальный',
         'path' => 'Путь',
         'evidence' => 'Строки журнала',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Баны по дням (последние :days дней)',
         'bans_by_reason' => 'Баны по причине',
         'bans_by_source' => 'Баны по источнику',
+        'bans_by_host' => 'Блокировки по сайтам',
+        'bans' => 'Блокировки',
         'top_matched_values' => 'Топ совпавших значений',
     ],
     'infolist' => [

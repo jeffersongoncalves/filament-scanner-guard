@@ -29,6 +29,7 @@ return [
         'is_active' => '有効',
         'offense' => '違反回数',
         'source' => '送信元',
+        'host' => 'サイト',
         'local' => 'ローカル',
         'path' => 'パス',
         'evidence' => 'ログ行',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => '日別 BAN（直近:days日）',
         'bans_by_reason' => '理由別 BAN',
         'bans_by_source' => 'ソース別 BAN',
+        'bans_by_host' => 'サイト別のブロック',
+        'bans' => 'ブロック',
         'top_matched_values' => '一致値トップ',
     ],
     'infolist' => [
