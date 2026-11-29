@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.27.1 - 2026-11-28
+
+- Fix (#130): an app that turns `translateLabel()` on globally (e.g. filament-sensible-defaults) no longer gets a 500 on the plugin's pages. Every label, already translated, opts out of a second `__()` pass: columns, filters and their form fields, fields, entries, actions, the agents table's Group button, and on Filament 3 the toggle-columns checkboxes.
+
 ## 1.27.0 - 2026-11-28
 
 Requires laravel-scanner-guard **2.19** and its `add_host_to_scanner_guard_bans_table` migration.
@@ -122,6 +126,7 @@ Same as 3.14.0, for Filament 3.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
