@@ -19,7 +19,7 @@ class UnbanAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.unban.label'))
+        $this->label(__('filament-scanner-guard::default.unban.label'))->translateLabel(false)
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('success')
             ->requiresConfirmation()

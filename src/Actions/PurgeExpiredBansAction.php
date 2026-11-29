@@ -19,7 +19,7 @@ class PurgeExpiredBansAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.purge.label'))
+        $this->label(__('filament-scanner-guard::default.purge.label'))->translateLabel(false)
             ->icon(Heroicon::OutlinedTrash)
             ->color('danger')
             ->visible(fn (): bool => ScannerGuardPlugin::get()->canPurgeExpiredBans())

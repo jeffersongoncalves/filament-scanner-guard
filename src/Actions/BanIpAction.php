@@ -24,12 +24,12 @@ class BanIpAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.ban_ip.label'))
+        $this->label(__('filament-scanner-guard::default.ban_ip.label'))->translateLabel(false)
             ->icon(Heroicon::OutlinedNoSymbol)
             ->color('danger')
             ->schema([
                 TextInput::make('ip')
-                    ->label(__('filament-scanner-guard::default.ban_ip.form.ip'))
+                    ->label(__('filament-scanner-guard::default.ban_ip.form.ip'))->translateLabel(false)
                     ->required()
                     ->ip(),
             ])
