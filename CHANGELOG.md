@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.26.0 - 2026-11-28
+
+- **Check the latest release:** the version field of *Update agents* has a ↻ button that asks GitHub again and fills in the newest release (the default stays cached an hour).
+- **Update selected agents:** a bulk action on the agents table updates only the agents you select.
+- **Agents list ungrouped by default:** grouping by group stays available in the table.
+
 ## 3.25.0 - 2026-11-28
 
 Requires laravel-scanner-guard **2.17** and its `create_scanner_guard_finding_tables` migration.
@@ -111,6 +117,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
