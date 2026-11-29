@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.27.0 - 2026-11-28
+
+Requires laravel-scanner-guard **2.19** and its `add_host_to_scanner_guard_bans_table` migration.
+
+- **Bans by site** chart on the metrics page: the 15 most attacked sites over the chart window.
+- **Site** column and filter on the bans table.
+- The site comes from the request's host, or from the `host=` of the log lines a scanner-guard-agent banned on (`web_attack`, `web_login`): no agent change needed.
+
 ## 1.26.0 - 2026-11-28
 
 - **Check the latest release:** the version field of *Update agents* has a ↻ button that asks GitHub again and fills in the newest release (the default stays cached an hour).
@@ -114,6 +122,7 @@ Same as 3.14.0, for Filament 3.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
