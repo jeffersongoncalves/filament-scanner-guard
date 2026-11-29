@@ -29,6 +29,7 @@ return [
         'is_active' => 'Aktif',
         'offense' => 'İhlal',
         'source' => 'Kaynak',
+        'host' => 'Site',
         'local' => 'Yerel',
         'path' => 'Yol',
         'evidence' => 'Günlük satırları',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Günlük yasak (son :days gün)',
         'bans_by_reason' => 'Sebebe göre yasak',
         'bans_by_source' => 'Kaynağa göre yasak',
+        'bans_by_host' => 'Siteye göre yasaklar',
+        'bans' => 'Yasaklar',
         'top_matched_values' => 'En çok eşleşen değerler',
     ],
     'infolist' => [

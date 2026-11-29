@@ -4,6 +4,7 @@ namespace JeffersonGoncalves\Filament\ScannerGuard\Pages;
 
 use Filament\Pages\Page;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource\Widgets\BansByHostChart;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource\Widgets\BansByReasonChart;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource\Widgets\BansBySourceChart;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource\Widgets\BansPerDayChart;
@@ -47,6 +48,7 @@ class MetricsPage extends Page
             BansPerDayChart::class,
             BansByReasonChart::class,
             BansBySourceChart::class,
+            BansByHostChart::class,
             TopMatchedValuesChart::class,
         ];
     }
