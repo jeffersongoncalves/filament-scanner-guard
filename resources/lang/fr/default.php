@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Vide : jusqu’à suppression. À l’échéance, le constat revient et alerte à nouveau.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Réputation',
+        'malicious' => 'Malveillant',
+        'suspicious' => 'Suspect',
+        'clean' => 'Sain',
+        'check' => 'Vérifier la réputation',
+        'checked' => ':verdict selon :provider',
+        'quota' => 'Le quota de :provider est épuisé, réessayez dans :minutes min',
+        'unavailable' => 'L’IP de ce bannissement n’est plus connue (store_details désactivé, ou cache vidé)',
+        'score' => 'score',
+    ],
 ];

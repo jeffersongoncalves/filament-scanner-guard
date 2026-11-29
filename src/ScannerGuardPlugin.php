@@ -24,6 +24,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\ScannerG
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBlocklist\ScannerGuardBlocklistResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\ScannerGuardDiagnosisRequestResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardFindingMutes\ScannerGuardFindingMuteResource;
+use JeffersonGoncalves\IpReputation\IpReputation;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
@@ -313,6 +314,16 @@ class ScannerGuardPlugin implements Plugin
     public static function translatedOnce(Field $field): Field
     {
         return $field->translateLabel(false);
+    }
+
+    /**
+     * Bans keep what a reputation provider says about their IP (core 2.22+
+     * with jeffersongoncalves/laravel-ip-reputation and its add_reputation migration).
+     */
+    public static function storesBanReputation(): bool
+    {
+        return class_exists(IpReputation::class)
+            && once(fn (): bool => rescue(fn (): bool => Schema::hasColumn(config('scanner-guard.table', 'scanner_guard_bans'), 'reputation'), false, false));
     }
 
     /**
