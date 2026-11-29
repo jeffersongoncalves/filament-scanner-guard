@@ -292,6 +292,8 @@ return [
         'description' => 'Her sunucu sürümü bir sonraki pull işleminde kurar: scanner-guard-agent GitHub sürümlerinden indirilir, sağlama toplamı doğrulanır, yalnızca kendi sürümünden yeniyse. central.auto_update: false olan sunucular bunu yok sayar.',
         'version' => 'Sürüm',
         'version_help' => '2.14.0 gibi bir scanner-guard-agent sürümü (en yenisi doldurulur).',
+        'check_latest' => 'En son sürümü denetle',
+        'check_failed' => 'GitHub’a ulaşılamadı, birazdan yeniden deneyin',
         'sources' => 'Sunucular',
         'sent' => ':count ajan :version sürümüne güncellenecek.',
         'column' => 'Güncelleme',

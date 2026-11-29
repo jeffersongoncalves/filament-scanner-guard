@@ -292,6 +292,8 @@ return [
         'description' => 'هر سرور نسخه را در pull بعدی نصب می‌کند: از نسخه‌های scanner-guard-agent در GitHub دانلود و checksum آن بررسی می‌شود، فقط اگر از نسخهٔ خودش جدیدتر باشد. سرورهای دارای central.auto_update: false آن را نادیده می‌گیرند.',
         'version' => 'نسخه',
         'version_help' => 'یک نسخه از scanner-guard-agent مانند 2.14.0 (جدیدترین پر شده است).',
+        'check_latest' => 'بررسی آخرین نسخه',
+        'check_failed' => 'دسترسی به GitHub ممکن نشد، کمی بعد دوباره امتحان کنید',
         'sources' => 'سرورها',
         'sent' => ':count عامل به :version به‌روزرسانی می‌شوند.',
         'column' => 'به‌روزرسانی',
