@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Vacío: hasta que se elimine. Al vencer, el hallazgo vuelve y alerta de nuevo.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputación',
+        'malicious' => 'Malicioso',
+        'suspicious' => 'Sospechoso',
+        'clean' => 'Limpio',
+        'check' => 'Consultar reputación',
+        'checked' => ':verdict según :provider',
+        'quota' => 'La cuota de :provider se agotó, inténtalo de nuevo en :minutes min',
+        'unavailable' => 'La IP de este bloqueo ya no se conoce (store_details apagado, o la caché se vació)',
+        'score' => 'puntuación',
+    ],
 ];

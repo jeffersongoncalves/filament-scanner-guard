@@ -4,6 +4,7 @@ namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanReso
 
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\ViewRecord;
+use JeffersonGoncalves\Filament\ScannerGuard\Actions\CheckReputationPageAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\ExtendBanPageAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\UnbanAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource;
@@ -17,6 +18,7 @@ class ViewScannerGuardBan extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            CheckReputationPageAction::make(),
             ExtendBanPageAction::make(),
             // Unban = delete the row; DeleteAction also redirects back to the list.
             DeleteAction::make('unban')
