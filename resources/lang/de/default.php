@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Leer: bis zum Entfernen. Danach kommt der Befund zurück und meldet sich erneut.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputation',
+        'malicious' => 'Bösartig',
+        'suspicious' => 'Verdächtig',
+        'clean' => 'Unbedenklich',
+        'check' => 'Reputation prüfen',
+        'checked' => ':verdict laut :provider',
+        'quota' => 'Das Kontingent von :provider ist erschöpft, in :minutes Min. erneut versuchen',
+        'unavailable' => 'Die IP dieser Sperre ist nicht mehr bekannt (store_details aus oder Cache geleert)',
+        'score' => 'Wert',
+    ],
 ];

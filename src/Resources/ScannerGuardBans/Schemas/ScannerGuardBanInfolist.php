@@ -72,6 +72,14 @@ class ScannerGuardBanInfolist
                             ->color(fn (?string $state): string => $state === null ? 'gray' : 'info')
                             ->placeholder(__('filament-scanner-guard::default.table.local'))
                             ->visible(fn (): bool => ScannerGuardPlugin::receivesForwardedBans()),
+                        TextEntry::make('reputation')
+                            ->label(__('filament-scanner-guard::default.reputation.label'))->translateLabel(false)
+                            ->badge()
+                            ->formatStateUsing(fn (string $state): string => __('filament-scanner-guard::default.reputation.'.$state))
+                            ->color(fn (string $state): string => ScannerGuardBansTable::reputationColor($state))
+                            ->helperText(fn (ScannerGuardBan $record): ?string => ScannerGuardBansTable::reputationTooltip($record))
+                            ->placeholder('—')
+                            ->visible(fn (): bool => ScannerGuardPlugin::storesBanReputation()),
                         IconEntry::make('is_active')
                             ->label(__('filament-scanner-guard::default.table.is_active'))->translateLabel(false)
                             ->boolean(),

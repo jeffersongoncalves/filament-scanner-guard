@@ -338,4 +338,15 @@ return [
             'expires_at' => '留空：直到删除。到期后该发现会重新出现并再次告警。',
         ],
     ],
+    'reputation' => [
+        'label' => '信誉',
+        'malicious' => '恶意',
+        'suspicious' => '可疑',
+        'clean' => '干净',
+        'check' => '检查信誉',
+        'checked' => '据 :provider：:verdict',
+        'quota' => ':provider 的配额已用完，请 :minutes 分钟后重试',
+        'unavailable' => '此封禁的 IP 已不可知（store_details 已关闭或缓存已清除）',
+        'score' => '评分',
+    ],
 ];

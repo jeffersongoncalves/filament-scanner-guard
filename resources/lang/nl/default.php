@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Leeg: tot verwijderd. Daarna komt de bevinding terug en meldt opnieuw.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputatie',
+        'malicious' => 'Kwaadaardig',
+        'suspicious' => 'Verdacht',
+        'clean' => 'Schoon',
+        'check' => 'Reputatie controleren',
+        'checked' => ':verdict volgens :provider',
+        'quota' => 'Het quotum van :provider is op, probeer het over :minutes min opnieuw',
+        'unavailable' => 'Het IP van deze blokkering is niet meer bekend (store_details uit of cache geleegd)',
+        'score' => 'score',
+    ],
 ];

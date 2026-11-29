@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Boş: silinənə qədər. Bitəndə tapıntı qayıdır və yenidən xəbərdar edir.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputasiya',
+        'malicious' => 'Zərərli',
+        'suspicious' => 'Şübhəli',
+        'clean' => 'Təmiz',
+        'check' => 'Reputasiyanı yoxla',
+        'checked' => ':provider görə :verdict',
+        'quota' => ':provider kvotası bitdi, :minutes dəq sonra yenidən cəhd edin',
+        'unavailable' => 'Bu qadağanın IP-si artıq məlum deyil (store_details söndürülüb və ya keş təmizlənib)',
+        'score' => 'bal',
+    ],
 ];

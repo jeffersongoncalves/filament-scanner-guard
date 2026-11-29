@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Puste: do usunięcia. Po wygaśnięciu ustalenie wraca i znów alarmuje.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputacja',
+        'malicious' => 'Złośliwy',
+        'suspicious' => 'Podejrzany',
+        'clean' => 'Czysty',
+        'check' => 'Sprawdź reputację',
+        'checked' => ':verdict według :provider',
+        'quota' => 'Limit :provider wyczerpany, spróbuj za :minutes min',
+        'unavailable' => 'IP tej blokady nie jest już znane (store_details wyłączone lub wyczyszczony cache)',
+        'score' => 'wynik',
+    ],
 ];

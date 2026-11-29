@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Vazio: até ser removido. Ao vencer, o achado volta e alerta de novo.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputação',
+        'malicious' => 'Malicioso',
+        'suspicious' => 'Suspeito',
+        'clean' => 'Limpo',
+        'check' => 'Checar reputação',
+        'checked' => ':verdict segundo :provider',
+        'quota' => 'A cota do :provider acabou, tente de novo em :minutes min',
+        'unavailable' => 'O IP deste ban não é mais conhecido (store_details desligado, ou o cache foi limpo)',
+        'score' => 'pontuação',
+    ],
 ];
