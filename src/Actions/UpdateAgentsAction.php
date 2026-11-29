@@ -32,14 +32,14 @@ class UpdateAgentsAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.agent_update.label'))
+        $this->label(__('filament-scanner-guard::default.agent_update.label'))->translateLabel(false)
             ->icon(Heroicon::OutlinedArrowPathRoundedSquare)
             ->modalDescription(__('filament-scanner-guard::default.agent_update.description'))
             ->visible(fn (): bool => ScannerGuardPlugin::updatesAgents())
             ->schema([
                 static::versionField(),
                 Select::make('sources')
-                    ->label(__('filament-scanner-guard::default.agent_update.sources'))
+                    ->label(__('filament-scanner-guard::default.agent_update.sources'))->translateLabel(false)
                     ->multiple()
                     ->required()
                     ->options(fn (): array => ScannerGuardAgent::query()->orderBy('source')->pluck('source', 'source')->all())
@@ -55,7 +55,7 @@ class UpdateAgentsAction extends Action
     public static function versionField(): TextInput
     {
         return TextInput::make('version')
-            ->label(__('filament-scanner-guard::default.agent_update.version'))
+            ->label(__('filament-scanner-guard::default.agent_update.version'))->translateLabel(false)
             ->helperText(__('filament-scanner-guard::default.agent_update.version_help'))
             ->required()
             ->regex(ScannerGuardAgent::RELEASE_VERSION)

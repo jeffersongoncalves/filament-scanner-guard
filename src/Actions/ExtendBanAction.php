@@ -20,13 +20,13 @@ class ExtendBanAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.extend.label'))
+        $this->label(__('filament-scanner-guard::default.extend.label'))->translateLabel(false)
             ->icon(Heroicon::OutlinedClock)
             ->color('warning')
             ->visible(fn (ScannerGuardBan $record): bool => $record->is_active)
             ->schema([
                 Select::make('duration')
-                    ->label(__('filament-scanner-guard::default.extend.form.duration'))
+                    ->label(__('filament-scanner-guard::default.extend.form.duration'))->translateLabel(false)
                     ->options(static::durationOptions())
                     ->required()
                     ->native(false),

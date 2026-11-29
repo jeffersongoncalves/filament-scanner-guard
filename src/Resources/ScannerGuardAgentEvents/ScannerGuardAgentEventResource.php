@@ -47,26 +47,26 @@ class ScannerGuardAgentEventResource extends Resource
         return $schema
             ->components([
                 TextEntry::make('occurred_at')
-                    ->label(__('filament-scanner-guard::default.agent_events.occurred_at'))
+                    ->label(__('filament-scanner-guard::default.agent_events.occurred_at'))->translateLabel(false)
                     ->dateTime(),
                 TextEntry::make('source')
-                    ->label(__('filament-scanner-guard::default.agent_events.source')),
+                    ->label(__('filament-scanner-guard::default.agent_events.source'))->translateLabel(false),
                 TextEntry::make('rule')
-                    ->label(__('filament-scanner-guard::default.agent_events.rule'))
+                    ->label(__('filament-scanner-guard::default.agent_events.rule'))->translateLabel(false)
                     ->badge(),
                 TextEntry::make('ip')
-                    ->label(__('filament-scanner-guard::default.agent_events.ip'))
+                    ->label(__('filament-scanner-guard::default.agent_events.ip'))->translateLabel(false)
                     ->getStateUsing(fn (ScannerGuardAgentEvent $record): ?string => static::decrypted($record, 'ip'))
                     ->placeholder('—'),
                 TextEntry::make('pattern')
-                    ->label(__('filament-scanner-guard::default.agent_events.pattern'))
+                    ->label(__('filament-scanner-guard::default.agent_events.pattern'))->translateLabel(false)
                     ->fontFamily('mono')
                     ->placeholder('—'),
                 KeyValueEntry::make('fields')
-                    ->label(__('filament-scanner-guard::default.agent_events.fields')),
+                    ->label(__('filament-scanner-guard::default.agent_events.fields'))->translateLabel(false),
                 // Attacker-controlled: TextEntry escapes it.
                 TextEntry::make('line')
-                    ->label(__('filament-scanner-guard::default.agent_events.line'))
+                    ->label(__('filament-scanner-guard::default.agent_events.line'))->translateLabel(false)
                     ->getStateUsing(fn (ScannerGuardAgentEvent $record): ?string => static::decrypted($record, 'line'))
                     ->fontFamily('mono')
                     ->placeholder('—'),
@@ -82,36 +82,36 @@ class ScannerGuardAgentEventResource extends Resource
         ])
             ->columns([
                 TextColumn::make('occurred_at')
-                    ->label(__('filament-scanner-guard::default.agent_events.occurred_at'))
+                    ->label(__('filament-scanner-guard::default.agent_events.occurred_at'))->translateLabel(false)
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
                 TextColumn::make('source')
-                    ->label(__('filament-scanner-guard::default.agent_events.source'))
+                    ->label(__('filament-scanner-guard::default.agent_events.source'))->translateLabel(false)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('rule')
-                    ->label(__('filament-scanner-guard::default.agent_events.rule'))
+                    ->label(__('filament-scanner-guard::default.agent_events.rule'))->translateLabel(false)
                     ->badge()
                     ->color('gray')
                     ->searchable(),
                 TextColumn::make('fields')
-                    ->label(__('filament-scanner-guard::default.agent_events.fields'))
+                    ->label(__('filament-scanner-guard::default.agent_events.fields'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentEvent $record): string => static::compactFields($record->fields))
                     ->fontFamily('mono')
                     ->limit(60)
                     ->placeholder('—'),
                 TextColumn::make('ip')
-                    ->label(__('filament-scanner-guard::default.agent_events.ip'))
+                    ->label(__('filament-scanner-guard::default.agent_events.ip'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentEvent $record): ?string => static::decrypted($record, 'ip'))
                     ->placeholder('—'),
                 TextColumn::make('first_seen')
-                    ->label(__('filament-scanner-guard::default.agent_events.first_seen'))
+                    ->label(__('filament-scanner-guard::default.agent_events.first_seen'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentEvent $record): ?string => $record->first_seen ? __('filament-scanner-guard::default.agent_events.new') : null)
                     ->badge()
                     ->color('warning'),
                 TextColumn::make('ignored')
-                    ->label(__('filament-scanner-guard::default.agent_events.ignored'))
+                    ->label(__('filament-scanner-guard::default.agent_events.ignored'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentEvent $record): ?string => $record->ignored ? __('filament-scanner-guard::default.agent_events.ignored') : null)
                     ->badge()
                     ->color('gray'),
@@ -119,15 +119,15 @@ class ScannerGuardAgentEventResource extends Resource
             ->defaultSort('occurred_at', 'desc')
             ->filters([
                 SelectFilter::make('source')
-                    ->label(__('filament-scanner-guard::default.agent_events.source'))
+                    ->label(__('filament-scanner-guard::default.agent_events.source'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->options(fn (): array => static::distinct('source')),
                 SelectFilter::make('rule')
-                    ->label(__('filament-scanner-guard::default.agent_events.rule'))
+                    ->label(__('filament-scanner-guard::default.agent_events.rule'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->options(fn (): array => static::distinct('rule')),
                 TernaryFilter::make('first_seen')
-                    ->label(__('filament-scanner-guard::default.agent_events.first_seen')),
+                    ->label(__('filament-scanner-guard::default.agent_events.first_seen'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...)),
                 TernaryFilter::make('ignored')
-                    ->label(__('filament-scanner-guard::default.agent_events.ignored')),
+                    ->label(__('filament-scanner-guard::default.agent_events.ignored'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...)),
             ])
             ->toolbarActions([
                 DeleteBulkAction::make(),
