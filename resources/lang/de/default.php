@@ -29,6 +29,7 @@ return [
         'is_active' => 'Aktiv',
         'offense' => 'Verstoß',
         'source' => 'Quelle',
+        'host' => 'Website',
         'local' => 'Lokal',
         'path' => 'Pfad',
         'evidence' => 'Logzeilen',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Sperren pro Tag (letzte :days Tage)',
         'bans_by_reason' => 'Sperren nach Grund',
         'bans_by_source' => 'Sperren nach Quelle',
+        'bans_by_host' => 'Sperren pro Website',
+        'bans' => 'Sperren',
         'top_matched_values' => 'Top übereinstimmende Werte',
     ],
     'infolist' => [

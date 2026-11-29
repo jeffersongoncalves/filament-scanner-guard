@@ -29,6 +29,7 @@ return [
         'is_active' => 'Actif',
         'offense' => 'Récidive',
         'source' => 'Source',
+        'host' => 'Site',
         'local' => 'Local',
         'path' => 'Chemin',
         'evidence' => 'Lignes de journal',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Bannissements par jour (:days derniers jours)',
         'bans_by_reason' => 'Bannissements par raison',
         'bans_by_source' => 'Bannissements par source',
+        'bans_by_host' => 'Bannissements par site',
+        'bans' => 'Bannissements',
         'top_matched_values' => 'Principales valeurs correspondantes',
     ],
     'infolist' => [
