@@ -156,7 +156,7 @@ class FleetMapPage extends Page
     public function muteAction(): Action
     {
         return Action::make('mute')
-            ->label(__('filament-scanner-guard::default.finding_mutes.mute'))
+            ->label(__('filament-scanner-guard::default.finding_mutes.mute'))->translateLabel(false)
             ->icon('heroicon-o-bell-slash')
             ->iconButton()
             ->color('gray')

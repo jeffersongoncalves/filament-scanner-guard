@@ -42,7 +42,7 @@ class ScannerGuardAgentNginxRuleResource extends Resource
         return $form
             ->schema([
                 Select::make('name')
-                    ->label(__('filament-scanner-guard::default.nginx_rules.name'))
+                    ->label(__('filament-scanner-guard::default.nginx_rules.name'))->translateLabel(false)
                     ->options(fn (?ScannerGuardAgentNginxRule $record): array => static::nameOptions($record))
                     ->helperText(fn (?string $state): ?string => static::describe($state))
                     ->live()
@@ -51,10 +51,10 @@ class ScannerGuardAgentNginxRuleResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->disabledOn('edit'),
                 Toggle::make('enabled')
-                    ->label(__('filament-scanner-guard::default.nginx_rules.enabled'))
+                    ->label(__('filament-scanner-guard::default.nginx_rules.enabled'))->translateLabel(false)
                     ->default(true),
                 Select::make('except')
-                    ->label(__('filament-scanner-guard::default.nginx_rules.except'))
+                    ->label(__('filament-scanner-guard::default.nginx_rules.except'))->translateLabel(false)
                     ->helperText(__('filament-scanner-guard::default.nginx_rules.help.except'))
                     ->multiple()
                     ->options(fn (): array => static::sources()),
@@ -70,7 +70,7 @@ class ScannerGuardAgentNginxRuleResource extends Resource
         ])
             ->columns([
                 TextColumn::make('name')
-                    ->label(__('filament-scanner-guard::default.nginx_rules.name'))
+                    ->label(__('filament-scanner-guard::default.nginx_rules.name'))->translateLabel(false)
                     ->badge()
                     ->color('gray')
                     ->description(fn (ScannerGuardAgentNginxRule $record): ?string => static::describe($record->name))
@@ -78,14 +78,14 @@ class ScannerGuardAgentNginxRuleResource extends Resource
                 ToggleColumn::make('enabled')
                     // The column saves without asking the policy: only for who may edit the rule.
                     ->disabled(fn (ScannerGuardAgentNginxRule $record): bool => ! static::canEdit($record))
-                    ->label(__('filament-scanner-guard::default.nginx_rules.enabled')),
+                    ->label(__('filament-scanner-guard::default.nginx_rules.enabled'))->translateLabel(false),
                 TextColumn::make('except')
-                    ->label(__('filament-scanner-guard::default.nginx_rules.except'))
+                    ->label(__('filament-scanner-guard::default.nginx_rules.except'))->translateLabel(false)
                     ->badge()
                     ->color('warning')
                     ->placeholder(__('filament-scanner-guard::default.nginx_rules.none')),
                 TextColumn::make('updated_at')
-                    ->label(__('filament-scanner-guard::default.agent_rules.updated_at'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.updated_at'))->translateLabel(false)
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),

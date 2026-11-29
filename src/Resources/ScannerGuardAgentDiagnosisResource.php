@@ -47,14 +47,14 @@ class ScannerGuardAgentDiagnosisResource extends Resource
         return $infolist
             ->schema([
                 TextEntry::make('source')
-                    ->label(__('filament-scanner-guard::default.diagnoses.source')),
+                    ->label(__('filament-scanner-guard::default.diagnoses.source'))->translateLabel(false),
                 TextEntry::make('ip')
-                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))->translateLabel(false)
                     ->getStateUsing(fn (ScannerGuardAgentDiagnosis $record): ?string => static::decrypted($record, 'ip'))
                     ->placeholder('—'),
                 // Quotes log lines an attacker may control: escaped before going in the <pre>.
                 TextEntry::make('report')
-                    ->label(__('filament-scanner-guard::default.diagnoses.report'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.report'))->translateLabel(false)
                     ->getStateUsing(fn (ScannerGuardAgentDiagnosis $record): ?HtmlString => ($report = static::decrypted($record, 'report')) === null
                         ? null
                         : new HtmlString('<pre class="text-xs whitespace-pre-wrap" style="font-family: ui-monospace, monospace">'.e($report).'</pre>'))
@@ -71,22 +71,22 @@ class ScannerGuardAgentDiagnosisResource extends Resource
         ])
             ->columns([
                 TextColumn::make('created_at')
-                    ->label(__('filament-scanner-guard::default.diagnoses.requested_at'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.requested_at'))->translateLabel(false)
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
                 TextColumn::make('source')
-                    ->label(__('filament-scanner-guard::default.diagnoses.source'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.source'))->translateLabel(false)
                     ->badge()
                     ->color('info')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('ip')
-                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentDiagnosis $record): ?string => static::decrypted($record, 'ip'))
                     ->placeholder('—'),
                 TextColumn::make('status')
-                    ->label(__('filament-scanner-guard::default.diagnoses.status'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.status'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentDiagnosis $record): string => $record->status())
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => static::statusLabel($state))
@@ -97,16 +97,16 @@ class ScannerGuardAgentDiagnosisResource extends Resource
                         default => 'gray',
                     }),
                 TextColumn::make('verdict')
-                    ->label(__('filament-scanner-guard::default.diagnoses.verdict'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.verdict'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentDiagnosis $record): ?string => static::verdict($record))
                     ->wrap()
                     ->placeholder('—'),
                 TextColumn::make('capture')
-                    ->label(__('filament-scanner-guard::default.diagnoses.capture'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.capture'))->translateLabel(false)
                     ->suffix('s')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('completed_at')
-                    ->label(__('filament-scanner-guard::default.diagnoses.completed_at'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.completed_at'))->translateLabel(false)
                     ->since()
                     ->dateTimeTooltip()
                     ->placeholder('—')
@@ -117,7 +117,7 @@ class ScannerGuardAgentDiagnosisResource extends Resource
             ->poll('10s')
             ->filters([
                 SelectFilter::make('source')
-                    ->label(__('filament-scanner-guard::default.diagnoses.source'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.source'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->options(fn (): array => ScannerGuardAgentDiagnosis::query()->distinct()->orderBy('source')->pluck('source', 'source')->all()),
             ])
             ->bulkActions([

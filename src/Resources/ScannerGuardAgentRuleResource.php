@@ -41,7 +41,7 @@ class ScannerGuardAgentRuleResource extends Resource
         return $form
             ->schema([
                 TextInput::make('name')
-                    ->label(__('filament-scanner-guard::default.agent_rules.name'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.name'))->translateLabel(false)
                     ->helperText(__('filament-scanner-guard::default.agent_rules.help.name'))
                     ->datalist(static::knownRuleNames())
                     ->required()
@@ -49,14 +49,14 @@ class ScannerGuardAgentRuleResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->dehydrateStateUsing(fn (?string $state): string => trim((string) $state)),
                 TextInput::make('threshold')
-                    ->label(__('filament-scanner-guard::default.agent_rules.threshold'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.threshold'))->translateLabel(false)
                     ->helperText(__('filament-scanner-guard::default.agent_rules.help.threshold'))
                     ->integer()
                     ->required()
                     ->minValue(1)
                     ->maxValue(ScannerGuardAgentRule::MAX_THRESHOLD),
                 TextInput::make('window')
-                    ->label(__('filament-scanner-guard::default.agent_rules.window'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.window'))->translateLabel(false)
                     ->helperText(__('filament-scanner-guard::default.agent_rules.help.window'))
                     ->placeholder('10m')
                     ->required()
@@ -70,7 +70,7 @@ class ScannerGuardAgentRuleResource extends Resource
                     })
                     ->dehydrateStateUsing(fn (?string $state): string => trim((string) $state)),
                 TextInput::make('ban')
-                    ->label(__('filament-scanner-guard::default.agent_rules.ban'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.ban'))->translateLabel(false)
                     ->helperText(__('filament-scanner-guard::default.agent_rules.help.ban'))
                     ->placeholder('1d, 7d, 30d')
                     ->required()
@@ -93,22 +93,22 @@ class ScannerGuardAgentRuleResource extends Resource
         ])
             ->columns([
                 TextColumn::make('name')
-                    ->label(__('filament-scanner-guard::default.agent_rules.name'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.name'))->translateLabel(false)
                     ->badge()
                     ->color('gray')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('threshold')
-                    ->label(__('filament-scanner-guard::default.agent_rules.threshold'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.threshold'))->translateLabel(false)
                     ->numeric(),
                 TextColumn::make('window')
-                    ->label(__('filament-scanner-guard::default.agent_rules.window'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.window'))->translateLabel(false)
                     ->fontFamily('mono'),
                 TextColumn::make('ban')
-                    ->label(__('filament-scanner-guard::default.agent_rules.ban'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.ban'))->translateLabel(false)
                     ->fontFamily('mono'),
                 TextColumn::make('updated_at')
-                    ->label(__('filament-scanner-guard::default.agent_rules.updated_at'))
+                    ->label(__('filament-scanner-guard::default.agent_rules.updated_at'))->translateLabel(false)
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),

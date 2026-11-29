@@ -37,7 +37,7 @@ class SetupAgentAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.agents.setup.label'))
+        $this->label(__('filament-scanner-guard::default.agents.setup.label'))->translateLabel(false)
             ->icon('heroicon-o-command-line')
             ->modalWidth('3xl')
             ->modalContent(fn (): View => view('filament-scanner-guard::agents.setup', ['steps' => static::setupSteps()]))
@@ -79,13 +79,13 @@ class SetupAgentAction extends Action
 
         return [
             Select::make('source')
-                ->label(__('filament-scanner-guard::default.agents.setup.secret_of'))
+                ->label(__('filament-scanner-guard::default.agents.setup.secret_of'))->translateLabel(false)
                 ->placeholder(__('filament-scanner-guard::default.agents.setup.shared'))
                 ->options(array_combine($sources, $sources))
                 ->in($sources)
                 ->visible($sources !== []),
             TextInput::make('password')
-                ->label(__('filament-scanner-guard::default.agents.setup.password'))
+                ->label(__('filament-scanner-guard::default.agents.setup.password'))->translateLabel(false)
                 ->password()
                 ->autocomplete('current-password')
                 ->required()
