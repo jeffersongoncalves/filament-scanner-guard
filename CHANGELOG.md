@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.28.0 - 2026-11-29
+
+### Added
+
+- Ban reputation (core 2.22+ with `jeffersongoncalves/laravel-ip-reputation`): badge with provider, score, owner and tags, filter by verdict, and a **Check reputation** action on the table and the ban page. A full quota or an unknown IP shows a warning and changes nothing.
+
 ## 2.27.1 - 2026-11-28
 
 - Fix (#130): an app that turns `translateLabel()` on globally (e.g. filament-sensible-defaults) no longer gets a 500 on the plugin's pages. Every label, already translated, opts out of a second `__()` pass: columns, filters and their form fields, fields, entries, actions, the agents table's Group button, and on Filament 3 the toggle-columns checkboxes.
@@ -126,6 +132,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
