@@ -338,4 +338,15 @@ return [
             'expires_at' => 'فارغ: حتى الحذف. عند انتهائه تعود النتيجة وتنبّه من جديد.',
         ],
     ],
+    'reputation' => [
+        'label' => 'السمعة',
+        'malicious' => 'خبيث',
+        'suspicious' => 'مشبوه',
+        'clean' => 'نظيف',
+        'check' => 'فحص السمعة',
+        'checked' => ':verdict وفقًا لـ :provider',
+        'quota' => 'نفدت حصة :provider، حاول مرة أخرى بعد :minutes دقيقة',
+        'unavailable' => 'لم يعد عنوان IP لهذا الحظر معروفًا (store_details معطل أو تم مسح الذاكرة المؤقتة)',
+        'score' => 'الدرجة',
+    ],
 ];

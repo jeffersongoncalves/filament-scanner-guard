@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Vuoto: fino alla rimozione. Alla scadenza il rilevamento torna e avvisa di nuovo.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Reputazione',
+        'malicious' => 'Malevolo',
+        'suspicious' => 'Sospetto',
+        'clean' => 'Pulito',
+        'check' => 'Verifica reputazione',
+        'checked' => ':verdict secondo :provider',
+        'quota' => 'La quota di :provider è esaurita, riprova tra :minutes min',
+        'unavailable' => 'L’IP di questo blocco non è più noto (store_details disattivato o cache svuotata)',
+        'score' => 'punteggio',
+    ],
 ];

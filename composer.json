@@ -25,16 +25,20 @@
         "php": "^8.3",
         "filament/filament": "^3.3",
         "jeffersongoncalves/filament-action-export": "^1.6.1",
-        "jeffersongoncalves/laravel-scanner-guard": "^2.19",
+        "jeffersongoncalves/laravel-scanner-guard": "^2.22",
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
+        "jeffersongoncalves/laravel-ip-reputation": "^1.1",
         "jeffersongoncalves/pest-plugin-database-migrations": "^1.0",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.21",
         "orchestra/testbench": "^10.0 || ^11.0",
         "pestphp/pest": "^3.7.4|^4.0",
         "pestphp/pest-plugin-laravel": "^3.0|^4.0"
+    },
+    "suggest": {
+        "jeffersongoncalves/laravel-ip-reputation": "Show and check the reputation of banned IPs (core scanner-guard.reputation)"
     },
     "autoload": {
         "psr-4": {

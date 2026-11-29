@@ -338,4 +338,15 @@ return [
             'expires_at' => 'Bo‘sh: o‘chirilguncha. Tugagach topilma qaytadi va yana ogohlantiradi.',
         ],
     ],
+    'reputation' => [
+        'label' => 'Obro‘',
+        'malicious' => 'Zararli',
+        'suspicious' => 'Shubhali',
+        'clean' => 'Toza',
+        'check' => 'Obro‘ni tekshirish',
+        'checked' => ':provider bo‘yicha :verdict',
+        'quota' => ':provider kvotasi tugadi, :minutes daqiqadan keyin qayta urinib ko‘ring',
+        'unavailable' => 'Bu blokning IP manzili endi noma’lum (store_details o‘chiq yoki kesh tozalangan)',
+        'score' => 'ball',
+    ],
 ];

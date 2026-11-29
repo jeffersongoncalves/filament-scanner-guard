@@ -338,4 +338,15 @@ return [
             'expires_at' => 'خالی: تا حذف. پس از پایان، یافته برمی‌گردد و دوباره هشدار می‌دهد.',
         ],
     ],
+    'reputation' => [
+        'label' => 'اعتبار',
+        'malicious' => 'مخرب',
+        'suspicious' => 'مشکوک',
+        'clean' => 'سالم',
+        'check' => 'بررسی اعتبار',
+        'checked' => ':verdict به گفته :provider',
+        'quota' => 'سهمیه :provider تمام شد، :minutes دقیقه دیگر دوباره امتحان کنید',
+        'unavailable' => 'IP این مسدودسازی دیگر معلوم نیست (store_details خاموش است یا کش پاک شده)',
+        'score' => 'امتیاز',
+    ],
 ];

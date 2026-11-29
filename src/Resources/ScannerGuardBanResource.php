@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\BanIpAction;
+use JeffersonGoncalves\Filament\ScannerGuard\Actions\CheckReputationAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\ExtendBanAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\UnbanAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\UnbanBulkAction;
@@ -49,12 +50,45 @@ class ScannerGuardBanResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'ip_hash';
 
+    /** A reputation provider's verdicts, worst first. */
+    public const REPUTATIONS = ['malicious', 'suspicious', 'clean'];
+
+    public static function reputationColor(?string $verdict): string
+    {
+        return match ($verdict) {
+            'malicious' => 'danger',
+            'suspicious' => 'warning',
+            'clean' => 'success',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * Provider, score, owner, country and tags of a ban's reputation, as text.
+     */
+    public static function reputationTooltip(ScannerGuardBan $ban): ?string
+    {
+        $details = $ban->reputation_details;
+        if (! is_array($details)) {
+            return null;
+        }
+
+        return implode(' · ', array_filter([
+            $details['provider'] ?? null,
+            isset($details['score']) ? __('filament-scanner-guard::default.reputation.score').' '.$details['score'] : null,
+            $details['as_owner'] ?? null,
+            $details['country'] ?? null,
+            implode(', ', array_slice((array) ($details['tags'] ?? []), 0, 8)),
+        ], fn ($v): bool => filled($v)));
+    }
+
     public static function table(Table $table): Table
     {
         return ScannerGuardPlugin::get()->applyRecordActions($table, [
             ViewAction::make(),
             ExtendBanAction::make(),
             UnbanAction::make(),
+            CheckReputationAction::make(),
         ])
             ->columns([
                 TextColumn::make('ip_hash')
@@ -118,6 +152,16 @@ class ScannerGuardBanResource extends Resource
                     ->sortable()
                     ->toggleable()
                     ->visible(fn (): bool => ScannerGuardPlugin::storesBanHost()),
+                // Core 2.22+ with laravel-ip-reputation: what the provider says about the IP.
+                TextColumn::make('reputation')
+                    ->label(__('filament-scanner-guard::default.reputation.label'))->translateLabel(false)
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => __('filament-scanner-guard::default.reputation.'.$state))
+                    ->color(fn (string $state): string => static::reputationColor($state))
+                    ->tooltip(fn (ScannerGuardBan $record): ?string => static::reputationTooltip($record))
+                    ->placeholder('—')
+                    ->toggleable()
+                    ->visible(fn (): bool => ScannerGuardPlugin::storesBanReputation()),
                 TextColumn::make('banned_at')
                     ->label(__('filament-scanner-guard::default.table.banned_at'))->translateLabel(false)
                     ->dateTime()
@@ -161,6 +205,10 @@ class ScannerGuardBanResource extends Resource
                     ->searchable()
                     ->options(fn (): array => ScannerGuardBan::query()->whereNotNull('host')->distinct()->orderBy('host')->limit(1000)->pluck('host', 'host')->all())
                     ->visible(fn (): bool => ScannerGuardPlugin::storesBanHost()),
+                SelectFilter::make('reputation')
+                    ->label(__('filament-scanner-guard::default.reputation.label'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
+                    ->options(fn (): array => array_combine(static::REPUTATIONS, array_map(fn (string $v): string => __('filament-scanner-guard::default.reputation.'.$v), static::REPUTATIONS)))
+                    ->visible(fn (): bool => ScannerGuardPlugin::storesBanReputation()),
             ])
             ->headerActions([
                 FilamentExportHeaderAction::make('export')
@@ -362,6 +410,14 @@ class ScannerGuardBanResource extends Resource
                             ->color(fn (?string $state): string => $state === null ? 'gray' : 'info')
                             ->placeholder(__('filament-scanner-guard::default.table.local'))
                             ->visible(fn (): bool => ScannerGuardPlugin::receivesForwardedBans()),
+                        TextEntry::make('reputation')
+                            ->label(__('filament-scanner-guard::default.reputation.label'))->translateLabel(false)
+                            ->badge()
+                            ->formatStateUsing(fn (string $state): string => __('filament-scanner-guard::default.reputation.'.$state))
+                            ->color(fn (string $state): string => static::reputationColor($state))
+                            ->helperText(fn (ScannerGuardBan $record): ?string => static::reputationTooltip($record))
+                            ->placeholder('—')
+                            ->visible(fn (): bool => ScannerGuardPlugin::storesBanReputation()),
                         IconEntry::make('is_active')
                             ->label(__('filament-scanner-guard::default.table.is_active'))->translateLabel(false)
                             ->boolean(),
