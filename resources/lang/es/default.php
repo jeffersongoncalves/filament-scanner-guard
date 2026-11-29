@@ -29,6 +29,7 @@ return [
         'is_active' => 'Activo',
         'offense' => 'Reincidencia',
         'source' => 'Origen',
+        'host' => 'Sitio',
         'local' => 'Local',
         'path' => 'Ruta',
         'evidence' => 'Líneas de registro',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Bloqueos por día (últimos :days días)',
         'bans_by_reason' => 'Bloqueos por motivo',
         'bans_by_source' => 'Bloqueos por origen',
+        'bans_by_host' => 'Bloqueos por sitio',
+        'bans' => 'Bloqueos',
         'top_matched_values' => 'Principales valores coincidentes',
     ],
     'infolist' => [

@@ -29,6 +29,7 @@ return [
         'is_active' => 'Active',
         'offense' => 'Offense',
         'source' => 'Source',
+        'host' => 'Site',
         'local' => 'Local',
         'path' => 'Path',
         'evidence' => 'Log Lines',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'Bans per day (last :days days)',
         'bans_by_reason' => 'Bans by reason',
         'bans_by_source' => 'Bans by source',
+        'bans_by_host' => 'Bans by site',
+        'bans' => 'Bans',
         'top_matched_values' => 'Top matched values',
     ],
     'infolist' => [
