@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.25.0 - 2026-11-28
+
+Requires laravel-scanner-guard **2.17** and its `create_scanner_guard_finding_tables` migration.
+
+- **Muted findings** page: mute a finding for one server or all (an ID with `*` wildcards), with a required reason, who muted it and an end (90 days by default). A bell next to each finding on the fleet map fills it in. The finding leaves at once and comes back, alerting again, when the mute ends.
+- **Fleet map**: the findings resolved in the last 30 days, and since when each open one is there.
+- **Public IPs** set per agent in the panel, over `inventory.public_ips`.
+- **Fleet map search**; `mapProviders()` groups more providers like Cloudflare; `hiddenServices()` leaves out an editor's remote server listening on the loopback (VS Code, Cursor, Windsurf), on by default.
+- Alerts: set `SCANNER_GUARD_FINDINGS_WEBHOOK` (core) to a Discord or Slack webhook for each new critical or high finding.
+
 ## 2.24.0 - 2026-11-28
 
 - Agents: every public IP a server answers on (core 2.16+ `inventory.public_ips`, one or several) and the IP it leaves by (egress).
@@ -98,6 +108,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
