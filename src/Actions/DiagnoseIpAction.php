@@ -29,23 +29,23 @@ class DiagnoseIpAction extends Action
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.diagnoses.request.label'))
+        $this->label(__('filament-scanner-guard::default.diagnoses.request.label'))->translateLabel(false)
             ->icon(Heroicon::OutlinedMagnifyingGlass)
             ->modalDescription(__('filament-scanner-guard::default.diagnoses.request.description'))
             ->visible(fn (): bool => ScannerGuardPlugin::receivesAgentDiagnoses())
             ->schema([
                 TextInput::make('ip')
-                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.ip'))->translateLabel(false)
                     ->required()
                     ->ip(),
                 Select::make('sources')
-                    ->label(__('filament-scanner-guard::default.diagnoses.request.sources'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.request.sources'))->translateLabel(false)
                     ->multiple()
                     ->required()
                     ->options(fn (): array => ScannerGuardAgent::query()->orderBy('source')->pluck('source', 'source')->all())
                     ->default(fn (): array => ScannerGuardAgent::query()->scopes('online')->orderBy('source')->pluck('source')->all()),
                 TextInput::make('capture')
-                    ->label(__('filament-scanner-guard::default.diagnoses.request.capture'))
+                    ->label(__('filament-scanner-guard::default.diagnoses.request.capture'))->translateLabel(false)
                     ->helperText(__('filament-scanner-guard::default.diagnoses.request.capture_help'))
                     ->integer()
                     ->default(0)

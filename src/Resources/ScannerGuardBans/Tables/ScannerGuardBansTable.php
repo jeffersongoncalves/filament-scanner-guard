@@ -40,14 +40,14 @@ class ScannerGuardBansTable
         ])
             ->columns([
                 TextColumn::make('ip_hash')
-                    ->label(__('filament-scanner-guard::default.table.ip_hash'))
+                    ->label(__('filament-scanner-guard::default.table.ip_hash'))->translateLabel(false)
                     ->fontFamily('mono')
                     ->searchable(query: static::searchIp(...))
                     ->copyable()
                     // The readable IP replaces the hash when the app stores details.
                     ->visible(fn (): bool => ! ScannerGuardPlugin::storesDetails()),
                 TextColumn::make('ip')
-                    ->label(__('filament-scanner-guard::default.ban_ip.form.ip'))
+                    ->label(__('filament-scanner-guard::default.ban_ip.form.ip'))->translateLabel(false)
                     ->fontFamily('mono')
                     ->getStateUsing(fn (ScannerGuardBan $record): ?string => static::storedIp($record))
                     ->placeholder('—')
@@ -56,27 +56,27 @@ class ScannerGuardBansTable
                     ->toggleable()
                     ->visible(fn (): bool => ScannerGuardPlugin::storesDetails()),
                 TextColumn::make('reason')
-                    ->label(__('filament-scanner-guard::default.table.reason'))
+                    ->label(__('filament-scanner-guard::default.table.reason'))->translateLabel(false)
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => static::reasonLabel($state))
                     ->color(fn (string $state): string => static::reasonColor($state)),
                 TextColumn::make('matched_value')
-                    ->label(__('filament-scanner-guard::default.table.matched_value'))
+                    ->label(__('filament-scanner-guard::default.table.matched_value'))->translateLabel(false)
                     ->searchable()
                     ->limit(40),
                 TextColumn::make('path')
-                    ->label(__('filament-scanner-guard::default.table.path'))
+                    ->label(__('filament-scanner-guard::default.table.path'))->translateLabel(false)
                     ->placeholder('—')
                     ->searchable()
                     ->limit(40)
                     ->toggleable()
                     ->visible(fn (): bool => ScannerGuardPlugin::storesDetails()),
                 TextColumn::make('hit_count')
-                    ->label(__('filament-scanner-guard::default.table.hit_count'))
+                    ->label(__('filament-scanner-guard::default.table.hit_count'))->translateLabel(false)
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('offense')
-                    ->label(__('filament-scanner-guard::default.table.offense'))
+                    ->label(__('filament-scanner-guard::default.table.offense'))->translateLabel(false)
                     ->badge()
                     ->color(fn (int $state): string => $state > 1 ? 'danger' : 'gray')
                     ->placeholder('—')
@@ -84,7 +84,7 @@ class ScannerGuardBansTable
                     ->toggleable()
                     ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                 TextColumn::make('source')
-                    ->label(__('filament-scanner-guard::default.table.source'))
+                    ->label(__('filament-scanner-guard::default.table.source'))->translateLabel(false)
                     ->badge()
                     ->color(fn (?string $state): string => $state === null ? 'gray' : 'info')
                     ->placeholder(__('filament-scanner-guard::default.table.local'))
@@ -94,28 +94,28 @@ class ScannerGuardBansTable
                     ->visible(fn (): bool => ScannerGuardPlugin::receivesForwardedBans()),
                 // Core 2.19+ with its add_host migration: the site attacked.
                 TextColumn::make('host')
-                    ->label(__('filament-scanner-guard::default.table.host'))
+                    ->label(__('filament-scanner-guard::default.table.host'))->translateLabel(false)
                     ->placeholder('—')
                     ->searchable()
                     ->sortable()
                     ->toggleable()
                     ->visible(fn (): bool => ScannerGuardPlugin::storesBanHost()),
                 TextColumn::make('banned_at')
-                    ->label(__('filament-scanner-guard::default.table.banned_at'))
+                    ->label(__('filament-scanner-guard::default.table.banned_at'))->translateLabel(false)
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('expires_at')
-                    ->label(__('filament-scanner-guard::default.table.expires_at'))
+                    ->label(__('filament-scanner-guard::default.table.expires_at'))->translateLabel(false)
                     ->dateTime()
                     ->sortable(),
                 IconColumn::make('is_active')
-                    ->label(__('filament-scanner-guard::default.table.is_active'))
+                    ->label(__('filament-scanner-guard::default.table.is_active'))->translateLabel(false)
                     ->boolean(),
             ])
             ->defaultSort('banned_at', 'desc')
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label(__('filament-scanner-guard::default.filter.label'))
+                    ->label(__('filament-scanner-guard::default.filter.label'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->placeholder(__('filament-scanner-guard::default.filter.placeholder'))
                     ->trueLabel(__('filament-scanner-guard::default.filter.true_label'))
                     ->falseLabel(__('filament-scanner-guard::default.filter.false_label'))
@@ -125,12 +125,12 @@ class ScannerGuardBansTable
                         blank: fn (Builder $query): Builder => $query,
                     ),
                 Filter::make('repeat_offenders')
-                    ->label(__('filament-scanner-guard::default.filter.repeat_offenders'))
+                    ->label(__('filament-scanner-guard::default.filter.repeat_offenders'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->toggle()
                     ->query(fn (Builder $query): Builder => $query->where('offense', '>', 1))
                     ->visible(fn (): bool => ScannerGuardPlugin::showsOffense()),
                 SelectFilter::make('source')
-                    ->label(__('filament-scanner-guard::default.table.source'))
+                    ->label(__('filament-scanner-guard::default.table.source'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->options(fn (): array => static::sourceOptions())
                     ->query(fn (Builder $query, array $data): Builder => match (true) {
                         ($data['value'] ?? null) === static::LOCAL_SOURCE => $query->whereNull('source'),
@@ -139,7 +139,7 @@ class ScannerGuardBansTable
                     })
                     ->visible(fn (): bool => ScannerGuardPlugin::receivesForwardedBans()),
                 SelectFilter::make('host')
-                    ->label(__('filament-scanner-guard::default.table.host'))
+                    ->label(__('filament-scanner-guard::default.table.host'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->searchable()
                     ->options(fn (): array => ScannerGuardBan::query()->whereNotNull('host')->distinct()->orderBy('host')->limit(1000)->pluck('host', 'host')->all())
                     ->visible(fn (): bool => ScannerGuardPlugin::storesBanHost()),
