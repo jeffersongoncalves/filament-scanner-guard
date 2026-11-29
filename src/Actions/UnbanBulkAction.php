@@ -19,7 +19,7 @@ class UnbanBulkAction extends BulkAction
     {
         parent::setUp();
 
-        $this->label(__('filament-scanner-guard::default.unban.bulk_label'))
+        $this->label(__('filament-scanner-guard::default.unban.bulk_label'))->translateLabel(false)
             ->icon('heroicon-o-check-circle')
             ->color('success')
             ->requiresConfirmation()

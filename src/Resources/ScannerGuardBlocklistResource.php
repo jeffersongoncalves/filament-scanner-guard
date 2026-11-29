@@ -38,13 +38,13 @@ class ScannerGuardBlocklistResource extends Resource
         return $form
             ->schema([
                 Select::make('type')
-                    ->label(__('filament-scanner-guard::default.blocklist.type'))
+                    ->label(__('filament-scanner-guard::default.blocklist.type'))->translateLabel(false)
                     ->options(static::typeOptions())
                     ->default(ScannerGuardBlocklistEntry::TYPE_IP)
                     ->required()
                     ->live(),
                 TextInput::make('value')
-                    ->label(__('filament-scanner-guard::default.blocklist.value'))
+                    ->label(__('filament-scanner-guard::default.blocklist.value'))->translateLabel(false)
                     ->helperText(fn (Get $get): string => match ($get('type')) {
                         ScannerGuardBlocklistEntry::TYPE_USER_AGENT => __('filament-scanner-guard::default.blocklist.help.user_agent'),
                         self::TYPE_IGNORE => __('filament-scanner-guard::default.blocklist.help.ignore'),
@@ -64,7 +64,7 @@ class ScannerGuardBlocklistResource extends Resource
                     ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('type', $get('type')))
                     ->dehydrateStateUsing(fn (?string $state): string => trim((string) $state)),
                 TextInput::make('note')
-                    ->label(__('filament-scanner-guard::default.blocklist.note'))
+                    ->label(__('filament-scanner-guard::default.blocklist.note'))->translateLabel(false)
                     ->maxLength(255),
             ])
             ->columns(1);
@@ -78,7 +78,7 @@ class ScannerGuardBlocklistResource extends Resource
         ])
             ->columns([
                 TextColumn::make('type')
-                    ->label(__('filament-scanner-guard::default.blocklist.type'))
+                    ->label(__('filament-scanner-guard::default.blocklist.type'))->translateLabel(false)
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => static::typeOptions()[$state] ?? $state)
                     ->color(fn (string $state): string => match ($state) {
@@ -87,24 +87,24 @@ class ScannerGuardBlocklistResource extends Resource
                         default => 'warning',
                     }),
                 TextColumn::make('value')
-                    ->label(__('filament-scanner-guard::default.blocklist.value'))
+                    ->label(__('filament-scanner-guard::default.blocklist.value'))->translateLabel(false)
                     ->fontFamily('mono')
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('note')
-                    ->label(__('filament-scanner-guard::default.blocklist.note'))
+                    ->label(__('filament-scanner-guard::default.blocklist.note'))->translateLabel(false)
                     ->searchable()
                     ->limit(60)
                     ->placeholder('—'),
                 TextColumn::make('created_at')
-                    ->label(__('filament-scanner-guard::default.blocklist.created_at'))
+                    ->label(__('filament-scanner-guard::default.blocklist.created_at'))->translateLabel(false)
                     ->dateTime()
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('type')
-                    ->label(__('filament-scanner-guard::default.blocklist.type'))
+                    ->label(__('filament-scanner-guard::default.blocklist.type'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->options(static::typeOptions()),
             ])
             ->bulkActions([

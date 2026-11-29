@@ -20,7 +20,7 @@ class ViewScannerGuardBan extends ViewRecord
             ExtendBanPageAction::make(),
             // Unban = delete the row; DeleteAction also redirects back to the list.
             DeleteAction::make('unban')
-                ->label(__('filament-scanner-guard::default.unban.label'))
+                ->label(__('filament-scanner-guard::default.unban.label'))->translateLabel(false)
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->modalDescription(fn (): string => ScannerGuardPlugin::deleteWarning())

@@ -4,6 +4,7 @@ namespace JeffersonGoncalves\Filament\ScannerGuard;
 
 use Closure;
 use Filament\Contracts\Plugin;
+use Filament\Forms\Components\Field;
 use Filament\Panel;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Actions\ActionGroup;
@@ -303,6 +304,17 @@ class ScannerGuardPlugin implements Plugin
      * (core 2.0 add_source migration; null = banned locally). Off until that
      * migration ran, or filtering and sorting on the column would fail.
      */
+    /**
+     * For a filter's modifyFormFieldUsing(): the field Filament builds for a
+     * filter takes the filter's label, already translated, so it must not be
+     * translated again when an app turns translateLabel() on globally (a
+     * one-word label matching a lang group file would come back an array).
+     */
+    public static function translatedOnce(Field $field): Field
+    {
+        return $field->translateLabel(false);
+    }
+
     /**
      * Bans keep the site attacked (core 2.19+, after its add_host migration ran).
      */
