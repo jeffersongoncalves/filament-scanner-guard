@@ -292,6 +292,8 @@ return [
         'description' => 'Hər server versiyanı növbəti pull-da quraşdırır: scanner-guard-agent GitHub buraxılışlarından yüklənir, checksum yoxlanılır, yalnız özününkündən yenidirsə. central.auto_update: false olan serverlər bunu nəzərə almır.',
         'version' => 'Versiya',
         'version_help' => '2.14.0 kimi scanner-guard-agent buraxılışı (ən yenisi doldurulub).',
+        'check_latest' => 'Ən son versiyanı yoxla',
+        'check_failed' => 'GitHub-a qoşulmaq olmadı, bir azdan yenidən cəhd edin',
         'sources' => 'Serverlər',
         'sent' => ':count agent :version versiyasına yenilənəcək.',
         'column' => 'Yeniləmə',

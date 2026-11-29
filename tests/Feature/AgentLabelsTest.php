@@ -63,7 +63,12 @@ it('groups the agents and filters them by group and tag', function () {
     $c = ScannerGuardAgent::create(['source' => 'web-3', 'last_seen_at' => now()]);
 
     Livewire::test(ListScannerGuardAgents::class)
-        ->assertSee(['shop', 'blog', __('filament-scanner-guard::default.agent_labels.no_group'), 'forge', '203.0.113.7'])
+        // Ungrouped until someone groups it.
+        ->assertSee(['forge', '203.0.113.7'])
+        ->assertDontSee(__('filament-scanner-guard::default.agent_labels.no_group'))
+        ->set('tableGrouping', 'group')
+        ->assertSee(['shop', 'blog', __('filament-scanner-guard::default.agent_labels.no_group')])
+        ->set('tableGrouping', null)
         ->filterTable('group', 'shop')
         ->assertCanSeeTableRecords([$a])
         ->assertCanNotSeeTableRecords([$b, $c])

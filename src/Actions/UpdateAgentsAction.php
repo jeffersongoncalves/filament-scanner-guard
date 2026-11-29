@@ -3,8 +3,10 @@
 namespace JeffersonGoncalves\Filament\ScannerGuard\Actions;
 
 use Filament\Actions\Action;
+use Filament\Forms\Components\Actions\Action as FieldAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -35,12 +37,7 @@ class UpdateAgentsAction extends Action
             ->modalDescription(__('filament-scanner-guard::default.agent_update.description'))
             ->visible(fn (): bool => ScannerGuardPlugin::updatesAgents())
             ->form([
-                TextInput::make('version')
-                    ->label(__('filament-scanner-guard::default.agent_update.version'))
-                    ->helperText(__('filament-scanner-guard::default.agent_update.version_help'))
-                    ->required()
-                    ->regex(ScannerGuardAgent::RELEASE_VERSION)
-                    ->default(fn (): ?string => static::latestRelease()),
+                static::versionField(),
                 Select::make('sources')
                     ->label(__('filament-scanner-guard::default.agent_update.sources'))
                     ->multiple()
@@ -48,23 +45,60 @@ class UpdateAgentsAction extends Action
                     ->options(fn (): array => ScannerGuardAgent::query()->orderBy('source')->pluck('source', 'source')->all())
                     ->default(fn (): array => ScannerGuardAgent::query()->orderBy('source')->pluck('source')->all()),
             ])
-            ->action(function (array $data): void {
-                $count = app(ScannerGuard::class)->requestAgentUpdate(array_values((array) $data['sources']), (string) $data['version']);
+            ->action(fn (array $data) => static::request(array_values((array) $data['sources']), (string) $data['version']));
+    }
 
-                Notification::make()
-                    ->title(__('filament-scanner-guard::default.agent_update.sent', ['count' => $count, 'version' => $data['version']]))
-                    ->success()
-                    ->send();
-            });
+    /**
+     * The release field, the latest one filled in, with a button that asks
+     * GitHub again (the default is cached an hour).
+     */
+    public static function versionField(): TextInput
+    {
+        return TextInput::make('version')
+            ->label(__('filament-scanner-guard::default.agent_update.version'))
+            ->helperText(__('filament-scanner-guard::default.agent_update.version_help'))
+            ->required()
+            ->regex(ScannerGuardAgent::RELEASE_VERSION)
+            ->default(fn (): ?string => static::latestRelease())
+            ->suffixAction(
+                FieldAction::make('checkLatest')
+                    ->icon('heroicon-o-arrow-path')
+                    ->tooltip(__('filament-scanner-guard::default.agent_update.check_latest'))
+                    ->action(function (Set $set): void {
+                        $latest = static::latestRelease(fresh: true);
+                        if ($latest === null) {
+                            Notification::make()->title(__('filament-scanner-guard::default.agent_update.check_failed'))->warning()->send();
+
+                            return;
+                        }
+                        $set('version', $latest);
+                    }),
+            );
+    }
+
+    /**
+     * Asks these servers to update and says how many will.
+     *
+     * @param  list<string>  $sources
+     */
+    public static function request(array $sources, string $version): void
+    {
+        $count = app(ScannerGuard::class)->requestAgentUpdate($sources, $version);
+
+        Notification::make()
+            ->title(__('filament-scanner-guard::default.agent_update.sent', ['count' => $count, 'version' => $version]))
+            ->success()
+            ->send();
     }
 
     /**
      * The latest scanner-guard-agent release on GitHub, null when it can't be
-     * told (offline, rate limited). Cached for an hour.
+     * told (offline, rate limited). Cached for an hour; $fresh asks GitHub
+     * anyway (and caches what it says).
      */
-    public static function latestRelease(): ?string
+    public static function latestRelease(bool $fresh = false): ?string
     {
-        $cached = Cache::get('filament-scanner-guard.agent-release');
+        $cached = $fresh ? null : Cache::get('filament-scanner-guard.agent-release');
         if (is_string($cached)) {
             return $cached; // kept an hour from when it was fetched, not renewed by reads
         }

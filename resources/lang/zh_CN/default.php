@@ -292,6 +292,8 @@ return [
         'description' => '每台服务器在下一次 pull 时安装该版本：从 scanner-guard-agent 的 GitHub 发布下载，校验 checksum，仅当比自身版本新时。设置 central.auto_update: false 的服务器会忽略。',
         'version' => '版本',
         'version_help' => 'scanner-guard-agent 发布版本，例如 2.14.0（已填入最新版本）。',
+        'check_latest' => '检查最新版本',
+        'check_failed' => '无法连接 GitHub，请稍后重试',
         'sources' => '服务器',
         'sent' => '已让 :count 个代理更新到 :version。',
         'column' => '更新',

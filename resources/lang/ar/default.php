@@ -292,6 +292,8 @@ return [
         'description' => 'يثبّت كل خادم الإصدار في السحب التالي: يُنزَّل من إصدارات scanner-guard-agent على GitHub مع التحقق من checksum، فقط إذا كان أحدث من إصداره. الخوادم ذات central.auto_update: false تتجاهله.',
         'version' => 'الإصدار',
         'version_help' => 'إصدار من scanner-guard-agent مثل 2.14.0 (الأحدث معبأ مسبقًا).',
+        'check_latest' => 'التحقق من أحدث إصدار',
+        'check_failed' => 'تعذر الوصول إلى GitHub، حاول مرة أخرى بعد قليل',
         'sources' => 'الخوادم',
         'sent' => 'سيُحدَّث :count وكيل إلى :version.',
         'column' => 'التحديث',
