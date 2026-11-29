@@ -29,6 +29,7 @@ return [
         'is_active' => 'सक्रिय',
         'offense' => 'उल्लंघन',
         'source' => 'स्रोत',
+        'host' => 'साइट',
         'local' => 'स्थानीय',
         'path' => 'पथ',
         'evidence' => 'लॉग पंक्तियाँ',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'प्रतिदिन प्रतिबंध (पिछले :days दिन)',
         'bans_by_reason' => 'कारण अनुसार प्रतिबंध',
         'bans_by_source' => 'स्रोत अनुसार प्रतिबंध',
+        'bans_by_host' => 'साइट के अनुसार प्रतिबंध',
+        'bans' => 'प्रतिबंध',
         'top_matched_values' => 'शीर्ष मिलान मान',
     ],
     'infolist' => [

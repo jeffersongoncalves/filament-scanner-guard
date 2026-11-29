@@ -110,6 +110,14 @@ class ScannerGuardBanResource extends Resource
                     ->sortable()
                     ->toggleable()
                     ->visible(fn (): bool => ScannerGuardPlugin::receivesForwardedBans()),
+                // Core 2.19+ with its add_host migration: the site attacked.
+                TextColumn::make('host')
+                    ->label(__('filament-scanner-guard::default.table.host'))
+                    ->placeholder('—')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable()
+                    ->visible(fn (): bool => ScannerGuardPlugin::storesBanHost()),
                 TextColumn::make('banned_at')
                     ->label(__('filament-scanner-guard::default.table.banned_at'))
                     ->dateTime()
@@ -148,6 +156,11 @@ class ScannerGuardBanResource extends Resource
                         default => $query,
                     })
                     ->visible(fn (): bool => ScannerGuardPlugin::receivesForwardedBans()),
+                SelectFilter::make('host')
+                    ->label(__('filament-scanner-guard::default.table.host'))
+                    ->searchable()
+                    ->options(fn (): array => ScannerGuardBan::query()->whereNotNull('host')->distinct()->orderBy('host')->limit(1000)->pluck('host', 'host')->all())
+                    ->visible(fn (): bool => ScannerGuardPlugin::storesBanHost()),
             ])
             ->headerActions([
                 FilamentExportHeaderAction::make('export')

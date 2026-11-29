@@ -29,6 +29,7 @@ return [
         'is_active' => 'نشط',
         'offense' => 'المخالفة',
         'source' => 'المصدر',
+        'host' => 'الموقع',
         'local' => 'محلي',
         'path' => 'المسار',
         'evidence' => 'سطور السجل',
@@ -84,6 +85,8 @@ return [
         'bans_per_day' => 'الحظر اليومي (آخر :days يومًا)',
         'bans_by_reason' => 'الحظر حسب السبب',
         'bans_by_source' => 'الحظر حسب المصدر',
+        'bans_by_host' => 'الحظر حسب الموقع',
+        'bans' => 'الحظر',
         'top_matched_values' => 'أعلى القيم المطابقة',
     ],
     'infolist' => [

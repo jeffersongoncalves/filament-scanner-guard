@@ -303,6 +303,14 @@ class ScannerGuardPlugin implements Plugin
      * (core 2.0 add_source migration; null = banned locally). Off until that
      * migration ran, or filtering and sorting on the column would fail.
      */
+    /**
+     * Bans keep the site attacked (core 2.19+, after its add_host migration ran).
+     */
+    public static function storesBanHost(): bool
+    {
+        return once(fn (): bool => rescue(fn (): bool => Schema::hasColumn(config('scanner-guard.table', 'scanner_guard_bans'), 'host'), false, false));
+    }
+
     public static function receivesForwardedBans(): bool
     {
         return (bool) config('scanner-guard.http.server.enabled', false)
