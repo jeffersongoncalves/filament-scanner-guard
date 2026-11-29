@@ -207,6 +207,25 @@ With agents 2.13.0+ sending server snapshots, the **Fleet map** page (`{panel pa
 
 It refreshes every 60 seconds and follows the panel's light and dark themes. Its stylesheet and script are Filament assets: `php artisan filament:assets` publishes them (Filament runs it on `filament:upgrade`).
 
+- **Search**: fades what doesn't match a server, site, service or port.
+- **Providers**: every Cloudflare address is one node. Group others the same way (a cloud, a client's range):
+
+```php
+ScannerGuardPlugin::make()
+    ->mapProviders(['AWS São Paulo' => ['18.228.0.0/16'], 'Client A' => ['198.51.100.0/24']]);
+```
+
+- **Noise**: an editor's remote server listening only on the loopback (VS Code's `code-<commit>`, Cursor, Windsurf) is left out, it gets a new random port at every connection. `->hiddenServices([...])` changes the names (`*` wildcards); `[]` shows them all.
+
+### Muted findings, history and alerts (central app, core 2.17+)
+
+Run the core's `create_scanner_guard_finding_tables` migration and:
+
+- **Muted findings**: a page to mute findings for one server or all (an ID with `*` wildcards), with a required reason, who muted it and an end (90 days by default, empty: until removed). The bell button next to each finding on the fleet map fills it in. Muted findings leave at once; when a mute ends they come back and alert again.
+- **Resolved findings**: the fleet map lists the ones gone in the last 30 days, with when they showed up and how long they lasted; each open finding shows since when.
+- **Public IPs**: **Public IPs** on each agent's row sets every public IP it answers on, over `inventory.public_ips`.
+- **Alerts**: set `SCANNER_GUARD_FINDINGS_WEBHOOK` to a Discord or Slack incoming webhook to get each critical or high finding a server didn't have.
+
 ### Public status page (central app)
 
 A status page anyone can open without logging in, off by default:

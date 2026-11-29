@@ -105,6 +105,16 @@
     border-color: #f38020;
 }
 
+.sg-map-swatch-provider {
+    border-style: solid;
+    border-color: #0ea5e9;
+}
+
+.sg-map-search {
+    width: 16rem;
+    max-width: 100%;
+}
+
 .sg-map-column-title {
     font-size: 0.75rem;
     font-weight: 600;

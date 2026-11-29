@@ -1,0 +1,26 @@
+name: Backport
+
+# A pull request merged into 3.x with the label "backport 2.x" and/or
+# "backport 1.x" opens one cherry-picked pull request per label. A conflict
+# opens it as a draft with the commits to pick by hand.
+
+on:
+  pull_request_target:
+    types: [closed, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  backport:
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: korthout/backport-action@ad272ff24e4a8593bf18a951a154ae6af93b26b8 # v5.0.0
+        with:
+          label_pattern: '^backport ([^ ]+)$'
+          pull_title: '${pull_title} (${target_branch})'
+          pull_description: 'Backport of #${pull_number} to `${target_branch}`.'
+          experimental: '{"conflict_resolution": "draft_commit_conflicts"}'

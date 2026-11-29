@@ -3,15 +3,19 @@
 namespace JeffersonGoncalves\Filament\ScannerGuard\Pages;
 
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgents\ScannerGuardAgentResource;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardFindingMutes\ScannerGuardFindingMuteResource;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardFindingMute;
 use JeffersonGoncalves\ScannerGuard\Topology;
 use Livewire\Attributes\Url;
 use Symfony\Component\HttpFoundation\IpUtils;
@@ -77,11 +81,15 @@ class FleetMapPage extends Page
             ? app(Topology::class)->build(filled($this->group) ? $this->group : null, filled($this->tag) ? $this->tag : null)
             : app(Topology::class)->build();
 
+        $plugin = ScannerGuardPlugin::get();
+        $providers = $plugin->getMapProviders();
+        $map['nodes'] = static::withoutNoise($map['nodes'], $plugin->getHiddenServices());
+
         $label = [];
         foreach ($map['nodes'] as $node) {
             $label[$node['id']] = $node['hostname'] ?? $node['ip'] ?? $node['id'];
-            if ($node['type'] !== 'server' && static::isCloudflare($node['ip'] ?? null)) {
-                $label[$node['id']] = 'Cloudflare · '.$node['ip'];
+            if ($node['type'] !== 'server' && ($provider = static::provider($node['ip'] ?? null, $providers)) !== null) {
+                $label[$node['id']] = $provider.' · '.$node['ip'];
             }
         }
 
@@ -128,14 +136,77 @@ class FleetMapPage extends Page
         return [
             'summary' => $map['summary'],
             'columns' => array_filter($columns),
-            'graph' => static::graphElements($map, $label),
+            'graph' => static::graphElements($map, $label, $providers),
             'edges' => $map['edges'],
             'findings' => $map['findings'],
+            // Core 2.17+ with its create_finding_tables migration: gone in the last 30 days.
+            'resolved' => $map['resolved'],
+            'mutes' => ScannerGuardPlugin::mutesFindings(),
             'services' => $services,
             'labels' => $label,
             'groups' => $labels ? ScannerGuardAgentResource::groups() : [],
             'tags' => $labels ? ScannerGuardAgent::allTags() : [],
         ];
+    }
+
+    /**
+     * Mutes a finding from the map: the server and the finding's id filled
+     * in, a reason and an end asked (core 2.17+).
+     */
+    public function muteAction(): Action
+    {
+        return Action::make('mute')
+            ->label(__('filament-scanner-guard::default.finding_mutes.mute'))
+            ->icon(Heroicon::OutlinedBellSlash)
+            ->iconButton()
+            ->color('gray')
+            ->size('sm')
+            ->visible(fn (): bool => ScannerGuardPlugin::mutesFindings())
+            ->authorize(fn (): bool => ScannerGuardFindingMuteResource::canCreate())
+            ->fillForm(fn (array $arguments): array => [
+                'source' => $arguments['source'] ?? ScannerGuardFindingMute::EVERY_SERVER,
+                'pattern' => $arguments['key'] ?? '',
+                'expires_at' => now()->addDays(90),
+            ])
+            ->schema(ScannerGuardFindingMuteResource::fields())
+            ->modalHeading(__('filament-scanner-guard::default.finding_mutes.mute'))
+            ->action(function (array $data): void {
+                $mute = ScannerGuardFindingMute::query()->create([
+                    'source' => $data['source'],
+                    'pattern' => $data['pattern'],
+                    'reason' => $data['reason'] ?? null,
+                    'expires_at' => $data['expires_at'] ?? null,
+                    'muted_by' => ScannerGuardFindingMuteResource::mutedBy(),
+                ]);
+                ScannerGuardFindingMuteResource::applyNow($mute);
+            })
+            ->successNotificationTitle(__('filament-scanner-guard::default.finding_mutes.muted'));
+    }
+
+    /**
+     * Leaves out the services nobody needs to see: an editor's remote server
+     * (VS Code's code-<commit>, Cursor...) on a random port of the loopback,
+     * new at every connection. Bound anywhere else, they stay.
+     *
+     * @param  list<array<string, mixed>>  $nodes
+     * @param  list<string>  $hidden  service names, * wildcards
+     * @return list<array<string, mixed>>
+     */
+    public static function withoutNoise(array $nodes, array $hidden): array
+    {
+        if ($hidden === []) {
+            return $nodes;
+        }
+
+        foreach ($nodes as $i => $node) {
+            $nodes[$i]['services'] = array_values(array_filter($node['services'], fn (array $s): bool => ! (
+                Str::is($hidden, (string) $s['name'])
+                && filter_var($s['bind'] ?? '', FILTER_VALIDATE_IP) !== false
+                && IpUtils::checkIp((string) $s['bind'], ['127.0.0.0/8', '::1'])
+            )));
+        }
+
+        return $nodes;
     }
 
     /**
@@ -206,34 +277,40 @@ class FleetMapPage extends Page
      *
      * @param  array{nodes: list<array<string, mixed>>, edges: list<array<string, mixed>>}  $map
      * @param  array<string, string>  $label
+     * @param  array<string, list<string>>  $providers  more providers to group, by name (ScannerGuardPlugin::mapProviders())
      * @return list<array{group: string, data: array<string, mixed>}>
      */
-    public static function graphElements(array $map, array $label): array
+    public static function graphElements(array $map, array $label, array $providers = []): array
     {
         $elements = [];
 
-        // Every Cloudflare address is one node: they are its edge, shared by
-        // thousands of sites, not servers of their own.
-        $cloudflare = [];
+        // Every address of a provider (Cloudflare, a cloud, a client's range) is one
+        // node: hundreds of databases and APIs there aren't servers of our own.
+        $grouped = []; // external node id => provider node id
+        $counts = [];
         foreach ($map['nodes'] as $node) {
-            if ($node['type'] !== 'server' && static::isCloudflare($node['ip'] ?? null)) {
-                $cloudflare[$node['id']] = $node['ip'];
+            if ($node['type'] !== 'server' && ($provider = static::provider($node['ip'] ?? null, $providers)) !== null) {
+                $id = static::providerNode($provider);
+                $grouped[$node['id']] = $id;
+                $counts[$id] ??= ['name' => $provider, 'ips' => 0];
+                $counts[$id]['ips']++;
             }
         }
-        $target = fn (string $id): string => isset($cloudflare[$id]) ? static::CLOUDFLARE_NODE : $id;
+        $target = fn (string $id): string => $grouped[$id] ?? $id;
 
-        if ($cloudflare !== []) {
+        foreach ($counts as $id => $provider) {
             $elements[] = ['group' => 'nodes', 'data' => [
-                'id' => static::CLOUDFLARE_NODE,
-                'label' => "Cloudflare\n".count($cloudflare).' IP'.(count($cloudflare) > 1 ? 's' : ''),
-                'type' => 'cloudflare',
+                'id' => $id,
+                'label' => $provider['name']."\n".$provider['ips'].' IP'.($provider['ips'] > 1 ? 's' : ''),
+                'type' => $id === static::CLOUDFLARE_NODE ? 'cloudflare' : 'provider',
                 'severity' => null,
                 'stale' => false,
             ]];
+            $label[$id] = $provider['name'];
         }
 
         foreach ($map['nodes'] as $node) {
-            if (isset($cloudflare[$node['id']])) {
+            if (isset($grouped[$node['id']])) {
                 continue;
             }
             $server = $node['type'] === 'server';
@@ -304,7 +381,7 @@ class FleetMapPage extends Page
                 'weight' => $edge['weight'],
                 // For the edge's details (a tap on it); shown as text.
                 'from' => $label[$edge['source']] ?? $edge['source'],
-                'to' => $edge['target'] === static::CLOUDFLARE_NODE ? 'Cloudflare' : ($label[$edge['target']] ?? $edge['target']),
+                'to' => $label[$edge['target']] ?? $edge['target'],
                 'port' => $edge['port'],
                 'what' => $edge['what'],
                 'systems' => $edge['systems'],
@@ -339,6 +416,32 @@ class FleetMapPage extends Page
 
     public static function isCloudflare(?string $ip): bool
     {
-        return $ip !== null && filter_var($ip, FILTER_VALIDATE_IP) !== false && IpUtils::checkIp($ip, static::CLOUDFLARE_RANGES);
+        return static::provider($ip) === 'Cloudflare';
+    }
+
+    /**
+     * Whose address it is: Cloudflare, or one of $providers (by name, CIDR
+     * ranges), in that order. Null for any other.
+     *
+     * @param  array<string, list<string>>  $providers
+     */
+    public static function provider(?string $ip, array $providers = []): ?string
+    {
+        if ($ip === null || filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            return null;
+        }
+
+        foreach (['Cloudflare' => static::CLOUDFLARE_RANGES] + $providers as $name => $ranges) {
+            if (IpUtils::checkIp($ip, $ranges)) {
+                return (string) $name;
+            }
+        }
+
+        return null;
+    }
+
+    public static function providerNode(string $provider): string
+    {
+        return $provider === 'Cloudflare' ? static::CLOUDFLARE_NODE : 'external:provider:'.Str::slug($provider);
     }
 }
