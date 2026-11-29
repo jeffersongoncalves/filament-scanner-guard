@@ -292,6 +292,8 @@ return [
         'description' => '各サーバーは次の pull でこのバージョンをインストールします。scanner-guard-agent の GitHub リリースからダウンロードし、チェックサムを確認し、自身より新しい場合のみ。central.auto_update: false のサーバーは無視します。',
         'version' => 'バージョン',
         'version_help' => 'scanner-guard-agent のリリース（例: 2.14.0、最新が入力済み）。',
+        'check_latest' => '最新のリリースを確認',
+        'check_failed' => 'GitHub に接続できませんでした。しばらくしてから再試行してください',
         'sources' => 'サーバー',
         'sent' => ':count 台のエージェントが :version に更新されます。',
         'column' => '更新',

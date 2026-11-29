@@ -18,6 +18,7 @@ use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use JeffersonGoncalves\Filament\ScannerGuard\Actions\UpdateAgentsAction;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentResource\Pages\ListScannerGuardAgents;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
@@ -103,8 +104,7 @@ class ScannerGuardAgentResource extends Resource
                 Group::make('group')
                     ->label(__('filament-scanner-guard::default.agent_labels.group'))
                     ->getTitleFromRecordUsing(fn (ScannerGuardAgent $record): string => $record->group ?? __('filament-scanner-guard::default.agent_labels.no_group')),
-            ] : [])
-            ->defaultGroup($labels ? 'group' : null)
+            ] : []) // offered, not applied: the list starts ungrouped
             ->columns([
                 TextColumn::make('source')
                     ->label(__('filament-scanner-guard::default.agents.source'))
@@ -250,6 +250,19 @@ class ScannerGuardAgentResource extends Resource
                             ->success()
                             ->send();
                     })
+                    ->deselectRecordsAfterCompletion(),
+                // Only the selected agents (core 2.13+ updates).
+                BulkAction::make('updateSelected')
+                    ->label(__('filament-scanner-guard::default.agent_update.label'))
+                    ->icon('heroicon-o-arrow-path-rounded-square')
+                    ->color('gray')
+                    ->visible(fn (): bool => ScannerGuardPlugin::updatesAgents())
+                    ->modalDescription(__('filament-scanner-guard::default.agent_update.description'))
+                    ->form([UpdateAgentsAction::versionField()])
+                    ->action(fn (Collection $records, array $data) => UpdateAgentsAction::request(
+                        $records->pluck('source')->map(fn (mixed $source): string => (string) $source)->values()->all(),
+                        (string) $data['version'],
+                    ))
                     ->deselectRecordsAfterCompletion(),
                 DeleteBulkAction::make(),
             ]);

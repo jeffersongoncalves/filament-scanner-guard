@@ -292,6 +292,8 @@ return [
         'description' => 'Each server installs the release in its next pull: downloaded from the scanner-guard-agent GitHub releases, checksum checked, only if newer than its own. Servers with central.auto_update: false ignore it.',
         'version' => 'Version',
         'version_help' => 'A scanner-guard-agent release, like 2.14.0 (the latest is filled in).',
+        'check_latest' => 'Check the latest release',
+        'check_failed' => 'Could not reach GitHub, try again in a moment',
         'sources' => 'Servers',
         'sent' => 'Asked :count agent(s) to update to :version.',
         'column' => 'Update',

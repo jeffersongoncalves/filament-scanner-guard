@@ -292,6 +292,8 @@ return [
         'description' => 'Chaque serveur installe la version à son prochain pull : téléchargée depuis les releases GitHub de scanner-guard-agent, checksum vérifié, seulement si elle est plus récente que la sienne. Les serveurs avec central.auto_update: false l’ignorent.',
         'version' => 'Version',
         'version_help' => 'Une release de scanner-guard-agent, comme 2.14.0 (la plus récente est pré-remplie).',
+        'check_latest' => 'Vérifier la dernière version',
+        'check_failed' => 'Impossible de joindre GitHub, réessayez dans un instant',
         'sources' => 'Serveurs',
         'sent' => ':count agent(s) vont passer à la :version.',
         'column' => 'Mise à jour',
