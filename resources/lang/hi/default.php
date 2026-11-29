@@ -292,6 +292,8 @@ return [
         'description' => 'हर सर्वर अगले pull में संस्करण इंस्टॉल करता है: scanner-guard-agent के GitHub रिलीज़ से डाउनलोड, checksum जाँचा गया, केवल तभी जब वह उसके अपने से नया हो। central.auto_update: false वाले सर्वर इसे अनदेखा करते हैं।',
         'version' => 'संस्करण',
         'version_help' => 'scanner-guard-agent रिलीज़, जैसे 2.14.0 (नवीनतम भरा हुआ है)।',
+        'check_latest' => 'नवीनतम संस्करण जाँचें',
+        'check_failed' => 'GitHub से संपर्क नहीं हो सका, थोड़ी देर में फिर कोशिश करें',
         'sources' => 'सर्वर',
         'sent' => ':count एजेंट :version पर अपडेट होंगे।',
         'column' => 'अपडेट',

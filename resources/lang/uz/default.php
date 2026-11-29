@@ -292,6 +292,8 @@ return [
         'description' => 'Har bir server versiyani keyingi pull’da o‘rnatadi: scanner-guard-agent GitHub relizlaridan yuklanadi, checksum tekshiriladi, faqat o‘zinikidan yangi bo‘lsa. central.auto_update: false bo‘lgan serverlar uni e’tiborsiz qoldiradi.',
         'version' => 'Versiya',
         'version_help' => '2.14.0 kabi scanner-guard-agent relizi (eng yangisi to‘ldirilgan).',
+        'check_latest' => 'Eng so‘nggi versiyani tekshirish',
+        'check_failed' => 'GitHub’ga ulanib bo‘lmadi, birozdan keyin qayta urinib ko‘ring',
         'sources' => 'Serverlar',
         'sent' => ':count agent :version versiyasiga yangilanadi.',
         'column' => 'Yangilanish',
