@@ -4,10 +4,13 @@ namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentRu
 
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
+use JeffersonGoncalves\Filament\ScannerGuard\Concerns\TogglesColumnsTranslatedOnce;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentRuleResource;
 
 class ManageScannerGuardAgentRules extends ManageRecords
 {
+    use TogglesColumnsTranslatedOnce;
+
     protected static string $resource = ScannerGuardAgentRuleResource::class;
 
     protected function getHeaderActions(): array
