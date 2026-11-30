@@ -349,4 +349,12 @@ return [
         'unavailable' => 'Bu qadağanın IP-si artıq məlum deyil (store_details söndürülüb və ya keş təmizlənib)',
         'score' => 'bal',
     ],
+    'network' => [
+        'label' => 'Şəbəkə (BGP)',
+        'prefix' => 'BGP prefiksi',
+        'as' => 'Mənbə AS',
+        'registry_country' => 'Qeydiyyat ölkəsi',
+        'registry_country_help' => 'Ünvan blokunun qeydiyyatda olduğu ölkə: ölkə bloklamaları (geo-IP) bunu istifadə edir, serverin yerləşdiyi yeri yox.',
+        'not_announced' => 'BGP-də elan edilmir',
+    ],
 ];

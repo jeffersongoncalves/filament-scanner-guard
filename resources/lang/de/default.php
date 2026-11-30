@@ -349,4 +349,12 @@ return [
         'unavailable' => 'Die IP dieser Sperre ist nicht mehr bekannt (store_details aus oder Cache geleert)',
         'score' => 'Wert',
     ],
+    'network' => [
+        'label' => 'Netzwerk (BGP)',
+        'prefix' => 'BGP-Präfix',
+        'as' => 'Ursprungs-AS',
+        'registry_country' => 'Registrierungsland',
+        'registry_country_help' => 'Land, in dem der Adressblock registriert ist: danach gehen Länder-Sperren (Geo-IP), nicht nach dem Standort des Servers.',
+        'not_announced' => 'Nicht im BGP angekündigt',
+    ],
 ];

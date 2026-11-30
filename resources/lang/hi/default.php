@@ -349,4 +349,12 @@ return [
         'unavailable' => 'इस प्रतिबंध का IP अब ज्ञात नहीं है (store_details बंद है या कैश साफ़ हुआ)',
         'score' => 'स्कोर',
     ],
+    'network' => [
+        'label' => 'नेटवर्क (BGP)',
+        'prefix' => 'BGP प्रीफ़िक्स',
+        'as' => 'मूल AS',
+        'registry_country' => 'पंजीकरण देश',
+        'registry_country_help' => 'वह देश जहाँ पता ब्लॉक पंजीकृत है: देश-आधारित ब्लॉक (geo-IP) इसी का उपयोग करते हैं, सर्वर के स्थान का नहीं।',
+        'not_announced' => 'BGP में घोषित नहीं',
+    ],
 ];

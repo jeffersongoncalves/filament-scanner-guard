@@ -349,4 +349,12 @@ return [
         'unavailable' => '此封禁的 IP 已不可知（store_details 已关闭或缓存已清除）',
         'score' => '评分',
     ],
+    'network' => [
+        'label' => '网络 (BGP)',
+        'prefix' => 'BGP 前缀',
+        'as' => '源 AS',
+        'registry_country' => '注册国家',
+        'registry_country_help' => '地址段注册所在的国家：按国家封禁 (geo-IP) 依据的是它，而不是服务器所在地。',
+        'not_announced' => '未在 BGP 中宣告',
+    ],
 ];
