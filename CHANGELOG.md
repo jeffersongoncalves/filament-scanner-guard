@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.29.0 - 2026-11-30
+
+- Bans: filter by reason (multi-select), the options read from the stored bans so agent reasons (`ssh_bruteforce`, `web_attack`, `mysql_bruteforce`...) appear without a fixed list.
+
 ## 1.28.0 - 2026-11-29
 
 ### Added
@@ -132,6 +136,7 @@ Same as 3.14.0, for Filament 3.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
