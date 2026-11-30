@@ -29,7 +29,7 @@
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
-        "jeffersongoncalves/laravel-ip-reputation": "^1.1",
+        "jeffersongoncalves/laravel-ip-reputation": "^1.2",
         "jeffersongoncalves/pest-plugin-database-migrations": "^1.0",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.21",
@@ -38,7 +38,7 @@
         "pestphp/pest-plugin-laravel": "^3.0|^4.0"
     },
     "suggest": {
-        "jeffersongoncalves/laravel-ip-reputation": "Show and check the reputation of banned IPs (core scanner-guard.reputation)"
+        "jeffersongoncalves/laravel-ip-reputation": "Show and check the reputation of banned IPs (core scanner-guard.reputation); 1.2+ also shows their BGP prefix, AS and registry country"
     },
     "autoload": {
         "psr-4": {
