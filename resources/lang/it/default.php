@@ -349,4 +349,12 @@ return [
         'unavailable' => 'L’IP di questo blocco non è più noto (store_details disattivato o cache svuotata)',
         'score' => 'punteggio',
     ],
+    'network' => [
+        'label' => 'Rete (BGP)',
+        'prefix' => 'Prefisso BGP',
+        'as' => 'AS di origine',
+        'registry_country' => 'Paese di registrazione',
+        'registry_country_help' => 'Paese in cui è registrato il blocco di indirizzi: è quello usato dai blocchi per paese (geo-IP), non dove si trova il server.',
+        'not_announced' => 'Non annunciato in BGP',
+    ],
 ];

@@ -25,6 +25,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBlocklist\Sca
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\ScannerGuardDiagnosisRequestResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardFindingMutes\ScannerGuardFindingMuteResource;
 use JeffersonGoncalves\IpReputation\IpReputation;
+use JeffersonGoncalves\IpReputation\Network;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
@@ -324,6 +325,13 @@ class ScannerGuardPlugin implements Plugin
     {
         return class_exists(IpReputation::class)
             && once(fn (): bool => rescue(fn (): bool => Schema::hasColumn(config('scanner-guard.table', 'scanner_guard_bans'), 'reputation'), false, false));
+    }
+
+    /** The BGP and registry details of an IP can be looked up (laravel-ip-reputation 1.2+). */
+    public static function looksUpNetwork(): bool
+    {
+        // Network arrived with network() in 1.2.
+        return class_exists(Network::class);
     }
 
     /**

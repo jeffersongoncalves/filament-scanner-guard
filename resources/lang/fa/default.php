@@ -349,4 +349,12 @@ return [
         'unavailable' => 'IP این مسدودسازی دیگر معلوم نیست (store_details خاموش است یا کش پاک شده)',
         'score' => 'امتیاز',
     ],
+    'network' => [
+        'label' => 'شبکه (BGP)',
+        'prefix' => 'پیشوند BGP',
+        'as' => 'AS مبدأ',
+        'registry_country' => 'کشور ثبت',
+        'registry_country_help' => 'کشوری که بلوک آدرس در آن ثبت شده است: مسدودسازی بر اساس کشور (geo-IP) از این استفاده می‌کند، نه محل سرور.',
+        'not_announced' => 'در BGP اعلام نشده',
+    ],
 ];

@@ -349,4 +349,12 @@ return [
         'unavailable' => 'La IP de este bloqueo ya no se conoce (store_details apagado, o la caché se vació)',
         'score' => 'puntuación',
     ],
+    'network' => [
+        'label' => 'Red (BGP)',
+        'prefix' => 'Prefijo BGP',
+        'as' => 'AS de origen',
+        'registry_country' => 'País de registro',
+        'registry_country_help' => 'País en el que está registrado el bloque de direcciones: lo que usan los bloqueos por país (geo-IP), no donde está el servidor.',
+        'not_announced' => 'No anunciado en BGP',
+    ],
 ];

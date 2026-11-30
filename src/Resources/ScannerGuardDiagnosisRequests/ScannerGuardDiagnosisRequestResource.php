@@ -21,6 +21,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnose
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\Pages\ListScannerGuardDiagnosisRequests;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardDiagnosisRequests\Pages\ViewScannerGuardDiagnosisRequest;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
+use JeffersonGoncalves\Filament\ScannerGuard\Schemas\NetworkSection;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
 
@@ -74,6 +75,7 @@ class ScannerGuardDiagnosisRequestResource extends Resource
                             ->placeholder('—'),
                     ])
                     ->columns(4),
+                NetworkSection::make(fn (ScannerGuardDiagnosisRequest $record): ?string => static::ip($record)),
                 // One collapsed section per server, its status and verdict in the header:
                 // the whole request reads at a glance, a report opens on demand.
                 ...$diagnoses->map(fn (ScannerGuardAgentDiagnosis $diagnosis): Section => Section::make($diagnosis->source)

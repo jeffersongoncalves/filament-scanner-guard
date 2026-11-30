@@ -349,4 +349,12 @@ return [
         'unavailable' => 'L’IP de ce bannissement n’est plus connue (store_details désactivé, ou cache vidé)',
         'score' => 'score',
     ],
+    'network' => [
+        'label' => 'Réseau (BGP)',
+        'prefix' => 'Préfixe BGP',
+        'as' => 'AS d\'origine',
+        'registry_country' => 'Pays d\'enregistrement',
+        'registry_country_help' => 'Pays où le bloc d\'adresses est enregistré : celui qu\'utilisent les blocages par pays (géo-IP), pas l\'emplacement du serveur.',
+        'not_announced' => 'Non annoncé en BGP',
+    ],
 ];

@@ -349,4 +349,12 @@ return [
         'unavailable' => 'Bu yasağın IP’si artık bilinmiyor (store_details kapalı veya önbellek temizlendi)',
         'score' => 'puan',
     ],
+    'network' => [
+        'label' => 'Ağ (BGP)',
+        'prefix' => 'BGP öneki',
+        'as' => 'Kaynak AS',
+        'registry_country' => 'Kayıt ülkesi',
+        'registry_country_help' => 'Adres bloğunun kayıtlı olduğu ülke: ülke engellemeleri (geo-IP) bunu kullanır, sunucunun bulunduğu yeri değil.',
+        'not_announced' => 'BGP\'de duyurulmuyor',
+    ],
 ];

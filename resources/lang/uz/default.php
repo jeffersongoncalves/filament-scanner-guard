@@ -349,4 +349,12 @@ return [
         'unavailable' => 'Bu blokning IP manzili endi noma’lum (store_details o‘chiq yoki kesh tozalangan)',
         'score' => 'ball',
     ],
+    'network' => [
+        'label' => 'Tarmoq (BGP)',
+        'prefix' => 'BGP prefiksi',
+        'as' => 'Manba AS',
+        'registry_country' => 'Roʻyxatdan oʻtgan mamlakat',
+        'registry_country_help' => 'Manzillar bloki roʻyxatdan oʻtgan mamlakat: mamlakat boʻyicha bloklashlar (geo-IP) shundan foydalanadi, server joylashgan joydan emas.',
+        'not_announced' => 'BGP da eʼlon qilinmagan',
+    ],
 ];

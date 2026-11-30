@@ -349,4 +349,12 @@ return [
         'unavailable' => 'The IP of this ban is no longer known (store_details off, or the cache was cleared)',
         'score' => 'score',
     ],
+    'network' => [
+        'label' => 'Network (BGP)',
+        'prefix' => 'BGP prefix',
+        'as' => 'Origin AS',
+        'registry_country' => 'Registry country',
+        'registry_country_help' => 'Country the address block is registered to: what geo-IP blocklists use, not where the server is.',
+        'not_announced' => 'Not announced in BGP',
+    ],
 ];

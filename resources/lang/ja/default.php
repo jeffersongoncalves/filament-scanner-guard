@@ -349,4 +349,12 @@ return [
         'unavailable' => 'このブロックの IP はもう不明です（store_details が無効、またはキャッシュが消去されました）',
         'score' => 'スコア',
     ],
+    'network' => [
+        'label' => 'ネットワーク (BGP)',
+        'prefix' => 'BGP プレフィックス',
+        'as' => '発信元 AS',
+        'registry_country' => '登録国',
+        'registry_country_help' => 'アドレスブロックが登録されている国。国別ブロック (geo-IP) はこれを使い、サーバーの所在地ではありません。',
+        'not_announced' => 'BGP で広報されていません',
+    ],
 ];

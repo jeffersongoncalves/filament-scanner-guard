@@ -8,6 +8,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Tables\ScannerGuardBansTable;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
+use JeffersonGoncalves\Filament\ScannerGuard\Schemas\NetworkSection;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardBan;
 
 class ScannerGuardBanInfolist
@@ -90,6 +91,7 @@ class ScannerGuardBanInfolist
                             ->label(__('filament-scanner-guard::default.table.expires_at'))->translateLabel(false)
                             ->dateTime(),
                     ]),
+                NetworkSection::make(fn (ScannerGuardBan $record): ?string => ScannerGuardPlugin::storesDetails() ? ScannerGuardBansTable::storedIp($record) : null),
             ])
             ->columns(1);
     }

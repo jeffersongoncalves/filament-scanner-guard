@@ -349,4 +349,12 @@ return [
         'unavailable' => 'Het IP van deze blokkering is niet meer bekend (store_details uit of cache geleegd)',
         'score' => 'score',
     ],
+    'network' => [
+        'label' => 'Netwerk (BGP)',
+        'prefix' => 'BGP-prefix',
+        'as' => 'Herkomst-AS',
+        'registry_country' => 'Registratieland',
+        'registry_country_help' => 'Land waar het adresblok geregistreerd is: dat gebruiken landblokkades (geo-IP), niet waar de server staat.',
+        'not_announced' => 'Niet aangekondigd in BGP',
+    ],
 ];
