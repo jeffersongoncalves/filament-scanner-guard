@@ -186,6 +186,12 @@ class ScannerGuardBanResource extends Resource
                         false: fn (Builder $query): Builder => $query->where('expires_at', '<=', now()),
                         blank: fn (Builder $query): Builder => $query,
                     ),
+                SelectFilter::make('reason')
+                    ->label(__('filament-scanner-guard::default.table.reason'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
+                    ->multiple()
+                    // From the stored bans: covers the agents' rules (ssh_bruteforce, web_attack...) without a fixed list.
+                    ->options(fn (): array => ScannerGuardBan::query()->distinct()->orderBy('reason')->pluck('reason')
+                        ->mapWithKeys(fn (string $reason): array => [$reason => static::reasonLabel($reason)])->all()),
                 Filter::make('repeat_offenders')
                     ->label(__('filament-scanner-guard::default.filter.repeat_offenders'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
                     ->toggle()
