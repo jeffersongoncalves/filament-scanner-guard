@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.29.0 - 2026-11-30
+
+- Bans: filter by reason (multi-select), the options read from the stored bans so agent reasons (`ssh_bruteforce`, `web_attack`, `mysql_bruteforce`...) appear without a fixed list.
+- Ban and diagnosis pages: a **Network (BGP)** section with the announced prefix, origin AS and registry country of the IP, from `laravel-ip-reputation` 1.2+ (`network()`, RIPEstat, cached). The registry country is what geo-IP blocklists use, so it tells why an IP is blocked as another country. Shown when the package is 1.2+ and the plain IP is known; a failed lookup leaves the page as it was.
+
 ## 3.28.0 - 2026-11-29
 
 ### Added
@@ -135,6 +140,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
