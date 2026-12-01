@@ -172,6 +172,27 @@ return [
         'new' => 'جدید',
         'ignored' => 'نادیده گرفته شده',
     ],
+    'inventory_changes' => [
+        'label' => 'تغییر موجودی',
+        'plural_label' => 'تغییرات موجودی',
+        'changed_at' => 'زمان',
+        'server' => 'سرور',
+        'kind' => 'نوع',
+        'name' => 'نام',
+        'old_value' => 'قبل',
+        'new_value' => 'بعد',
+        'change' => 'تغییر',
+        'kinds' => [
+            'service' => 'سرویس',
+            'site' => 'سایت',
+            'alias' => 'نام مستعار',
+        ],
+        'changes' => [
+            'added' => 'اضافه شد',
+            'removed' => 'حذف شد',
+            'changed' => 'تغییر کرد',
+        ],
+    ],
     'status' => [
         'title' => 'وضعیت سرورها',
         'servers_online' => 'سرورهای آنلاین',
