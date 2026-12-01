@@ -172,6 +172,27 @@ return [
         'new' => 'Nowe',
         'ignored' => 'Ignorowane',
     ],
+    'inventory_changes' => [
+        'label' => 'Zmiana inwentarza',
+        'plural_label' => 'Zmiany inwentarza',
+        'changed_at' => 'Kiedy',
+        'server' => 'Serwer',
+        'kind' => 'Rodzaj',
+        'name' => 'Nazwa',
+        'old_value' => 'Przed',
+        'new_value' => 'Po',
+        'change' => 'Zmiana',
+        'kinds' => [
+            'service' => 'Usługa',
+            'site' => 'Strona',
+            'alias' => 'Alias',
+        ],
+        'changes' => [
+            'added' => 'Dodano',
+            'removed' => 'Usunięto',
+            'changed' => 'Zmieniono',
+        ],
+    ],
     'status' => [
         'title' => 'Status serwerów',
         'servers_online' => 'Serwery online',

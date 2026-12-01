@@ -172,6 +172,27 @@ return [
         'new' => 'Nieuw',
         'ignored' => 'Genegeerd',
     ],
+    'inventory_changes' => [
+        'label' => 'Inventariswijziging',
+        'plural_label' => 'Inventariswijzigingen',
+        'changed_at' => 'Wanneer',
+        'server' => 'Server',
+        'kind' => 'Soort',
+        'name' => 'Naam',
+        'old_value' => 'Voor',
+        'new_value' => 'Na',
+        'change' => 'Wijziging',
+        'kinds' => [
+            'service' => 'Dienst',
+            'site' => 'Site',
+            'alias' => 'Alias',
+        ],
+        'changes' => [
+            'added' => 'Toegevoegd',
+            'removed' => 'Verwijderd',
+            'changed' => 'Gewijzigd',
+        ],
+    ],
     'status' => [
         'title' => 'Serverstatus',
         'servers_online' => 'Servers online',
