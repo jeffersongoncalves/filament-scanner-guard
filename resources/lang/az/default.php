@@ -172,6 +172,27 @@ return [
         'new' => 'Yeni',
         'ignored' => 'Nəzərə alınmır',
     ],
+    'inventory_changes' => [
+        'label' => 'İnventar dəyişikliyi',
+        'plural_label' => 'İnventar dəyişiklikləri',
+        'changed_at' => 'Nə vaxt',
+        'server' => 'Server',
+        'kind' => 'Növ',
+        'name' => 'Ad',
+        'old_value' => 'Əvvəl',
+        'new_value' => 'Sonra',
+        'change' => 'Dəyişiklik',
+        'kinds' => [
+            'service' => 'Xidmət',
+            'site' => 'Sayt',
+            'alias' => 'Ləqəb',
+        ],
+        'changes' => [
+            'added' => 'Əlavə edildi',
+            'removed' => 'Silindi',
+            'changed' => 'Dəyişdirildi',
+        ],
+    ],
     'status' => [
         'title' => 'Serverlərin vəziyyəti',
         'servers_online' => 'Onlayn serverlər',

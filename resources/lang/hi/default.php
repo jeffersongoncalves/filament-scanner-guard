@@ -172,6 +172,27 @@ return [
         'new' => 'नया',
         'ignored' => 'अनदेखा',
     ],
+    'inventory_changes' => [
+        'label' => 'इन्वेंटरी परिवर्तन',
+        'plural_label' => 'इन्वेंटरी परिवर्तन',
+        'changed_at' => 'कब',
+        'server' => 'सर्वर',
+        'kind' => 'प्रकार',
+        'name' => 'नाम',
+        'old_value' => 'पहले',
+        'new_value' => 'बाद में',
+        'change' => 'परिवर्तन',
+        'kinds' => [
+            'service' => 'सेवा',
+            'site' => 'साइट',
+            'alias' => 'उपनाम',
+        ],
+        'changes' => [
+            'added' => 'जोड़ा गया',
+            'removed' => 'हटाया गया',
+            'changed' => 'बदला गया',
+        ],
+    ],
     'status' => [
         'title' => 'सर्वर स्थिति',
         'servers_online' => 'ऑनलाइन सर्वर',

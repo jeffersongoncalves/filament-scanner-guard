@@ -172,6 +172,27 @@ return [
         'new' => '新規',
         'ignored' => '無視',
     ],
+    'inventory_changes' => [
+        'label' => 'インベントリの変更',
+        'plural_label' => 'インベントリの変更',
+        'changed_at' => '日時',
+        'server' => 'サーバー',
+        'kind' => '種類',
+        'name' => '名前',
+        'old_value' => '変更前',
+        'new_value' => '変更後',
+        'change' => '変更',
+        'kinds' => [
+            'service' => 'サービス',
+            'site' => 'サイト',
+            'alias' => 'エイリアス',
+        ],
+        'changes' => [
+            'added' => '追加',
+            'removed' => '削除',
+            'changed' => '変更',
+        ],
+    ],
     'status' => [
         'title' => 'サーバーステータス',
         'servers_online' => 'オンラインのサーバー',
