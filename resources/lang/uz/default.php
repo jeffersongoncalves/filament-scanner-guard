@@ -172,6 +172,27 @@ return [
         'new' => 'Yangi',
         'ignored' => 'E\'tiborsiz',
     ],
+    'inventory_changes' => [
+        'label' => 'Inventar o\'zgarishi',
+        'plural_label' => 'Inventar o\'zgarishlari',
+        'changed_at' => 'Qachon',
+        'server' => 'Server',
+        'kind' => 'Turi',
+        'name' => 'Nomi',
+        'old_value' => 'Oldin',
+        'new_value' => 'Keyin',
+        'change' => 'O\'zgarish',
+        'kinds' => [
+            'service' => 'Xizmat',
+            'site' => 'Sayt',
+            'alias' => 'Taxallus',
+        ],
+        'changes' => [
+            'added' => 'Qo\'shildi',
+            'removed' => 'O\'chirildi',
+            'changed' => 'O\'zgartirildi',
+        ],
+    ],
     'status' => [
         'title' => 'Serverlar holati',
         'servers_online' => 'Onlayn serverlar',

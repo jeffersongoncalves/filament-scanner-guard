@@ -172,6 +172,27 @@ return [
         'new' => 'Yeni',
         'ignored' => 'Yok sayıldı',
     ],
+    'inventory_changes' => [
+        'label' => 'Envanter değişikliği',
+        'plural_label' => 'Envanter değişiklikleri',
+        'changed_at' => 'Ne zaman',
+        'server' => 'Sunucu',
+        'kind' => 'Tür',
+        'name' => 'Ad',
+        'old_value' => 'Önce',
+        'new_value' => 'Sonra',
+        'change' => 'Değişiklik',
+        'kinds' => [
+            'service' => 'Servis',
+            'site' => 'Site',
+            'alias' => 'Takma ad',
+        ],
+        'changes' => [
+            'added' => 'Eklendi',
+            'removed' => 'Kaldırıldı',
+            'changed' => 'Değiştirildi',
+        ],
+    ],
     'status' => [
         'title' => 'Sunucu durumu',
         'servers_online' => 'Çevrimiçi sunucular',

@@ -4,6 +4,7 @@ use Filament\Support\Facades\FilamentAsset;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\FleetMapPage;
 use JeffersonGoncalves\ScannerGuard\Jobs\NormalizeAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentInventoryChange;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentSnapshot;
 use JeffersonGoncalves\ScannerGuard\Topology;
 use Livewire\Livewire;
@@ -239,6 +240,21 @@ it('escapes what the agents send', function () {
     Livewire::test(FleetMapPage::class)
         ->assertDontSee(['<script>alert(1)</script>', '<img src=x', '<b>bold</b>', '<svg onload'], false)
         ->assertSee('&lt;img src=x onerror=alert(2)&gt;', false);
+});
+
+it('counts the other names of a site, escaped', function () {
+    if (! class_exists(ScannerGuardAgentInventoryChange::class)) {
+        $this->markTestSkipped('The installed core keeps no aliases (2.23+).');
+    }
+
+    mapServer('web-01', ['systems' => [
+        ['domain' => 'shop.test', 'root' => '/srv/shop', 'stack' => 'laravel', 'aliases' => ['www.shop.test', '"><svg onload=alert(4)>']],
+    ]]);
+
+    Livewire::test(FleetMapPage::class)
+        ->assertSee('+2')
+        ->assertSee('www.shop.test')
+        ->assertDontSee('<svg onload', false);
 });
 
 it('registers its stylesheet and script, and Cytoscape only on request', function () {

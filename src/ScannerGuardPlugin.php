@@ -17,6 +17,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Pages\MetricsPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\PublicStatusPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnosisResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentEventResource;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentInventoryChangeResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentNginxRuleResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentRuleResource;
@@ -28,6 +29,7 @@ use JeffersonGoncalves\IpReputation\IpReputation;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentInventoryChange;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentNginxRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentRule;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentSnapshot;
@@ -153,6 +155,11 @@ class ScannerGuardPlugin implements Plugin
             $panel->pages([FleetMapPage::class]);
             // Hidden until core's create_finding_tables migration ran.
             $panel->resources([ScannerGuardFindingMuteResource::class]);
+        }
+
+        // Core 2.23+, hidden until its create_agent_inventory_changes migration ran.
+        if (class_exists(ScannerGuardAgentInventoryChange::class)) {
+            $panel->resources([ScannerGuardAgentInventoryChangeResource::class]);
         }
 
         // Outside the auth middleware, like the login page.
@@ -484,6 +491,17 @@ class ScannerGuardPlugin implements Plugin
     {
         return static::receivesHeartbeats()
             && once(fn (): bool => Schema::hasColumn((new ScannerGuardAgent)->getTable(), 'public_ips'));
+    }
+
+    /**
+     * Services, sites and aliases that come and go are logged (core 2.23+,
+     * after its create_scanner_guard_agent_inventory_changes migration ran).
+     */
+    public static function logsInventoryChanges(): bool
+    {
+        return static::receivesSnapshots()
+            && class_exists(ScannerGuardAgentInventoryChange::class)
+            && once(fn (): bool => Schema::hasTable((new ScannerGuardAgentInventoryChange)->getTable()));
     }
 
     public static function mutesFindings(): bool

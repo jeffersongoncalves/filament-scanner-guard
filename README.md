@@ -226,6 +226,10 @@ Run the core's `create_scanner_guard_finding_tables` migration and:
 - **Public IPs**: **Public IPs** on each agent's row sets every public IP it answers on, over `inventory.public_ips`.
 - **Alerts**: set `SCANNER_GUARD_FINDINGS_WEBHOOK` to a Discord or Slack incoming webhook to get each critical or high finding a server didn't have.
 
+### Inventory changes (central app, core 2.23+)
+
+Run the core's `create_scanner_guard_agent_inventory_changes_table` migration and an **Inventory changes** page lists, newest first, each service (version), site (stack) and site alias (`www.shop.test`, `*.shop.test`) of a server that was added, changed or removed, filterable by server and kind. It is the fleet's audit trail: read-only, nothing to edit or delete. With the `add_aliases_to_scanner_guard_agent_systems_table` migration and an agent that sends them, the fleet map also counts each site's other names (hover for the list).
+
 ### Public status page (central app)
 
 A status page anyone can open without logging in, off by default:

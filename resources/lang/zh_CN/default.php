@@ -172,6 +172,27 @@ return [
         'new' => '新',
         'ignored' => '已忽略',
     ],
+    'inventory_changes' => [
+        'label' => '清单变更',
+        'plural_label' => '清单变更',
+        'changed_at' => '时间',
+        'server' => '服务器',
+        'kind' => '类型',
+        'name' => '名称',
+        'old_value' => '变更前',
+        'new_value' => '变更后',
+        'change' => '变更',
+        'kinds' => [
+            'service' => '服务',
+            'site' => '站点',
+            'alias' => '别名',
+        ],
+        'changes' => [
+            'added' => '已添加',
+            'removed' => '已移除',
+            'changed' => '已更改',
+        ],
+    ],
     'status' => [
         'title' => '服务器状态',
         'servers_online' => '在线服务器',
