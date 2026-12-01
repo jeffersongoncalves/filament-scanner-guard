@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.30.0 - 2026-12-01
+
+### Added
+
+- Inventory changes page (central app, core 2.23+): read-only audit trail of the services, sites and site aliases added, removed or changed on each server, filterable by server and kind. Hidden when the core or its table is missing.
+- Fleet map: each site shows how many other names (aliases) it answers to, listed in its tooltip.
+
 ## 2.29.0 - 2026-11-30
 
 - Bans: filter by reason (multi-select), the options read from the stored bans so agent reasons (`ssh_bruteforce`, `web_attack`, `mysql_bruteforce`...) appear without a fixed list.
@@ -136,6 +143,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
