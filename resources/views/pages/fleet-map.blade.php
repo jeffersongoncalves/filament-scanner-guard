@@ -155,7 +155,8 @@
                                 <ul class="sg-map-items">
                                     @foreach ($node['systems'] as $system)
                                         @if ($system['domain'])
-                                            <li>◆ {{ $system['domain'] }}@if ($system['stack']) <span class="sg-map-muted">{{ $system['stack'] }}</span>@endif</li>
+                                            {{-- Its other names (core 2.23+ with an agent that sends them) --}}
+                                            <li @if (! empty($system['aliases'])) title="{{ implode(', ', $system['aliases']) }}" @endif>◆ {{ $system['domain'] }}@if ($system['stack']) <span class="sg-map-muted">{{ $system['stack'] }}</span>@endif @if (! empty($system['aliases']))<span class="sg-map-muted">+{{ count($system['aliases']) }}</span>@endif</li>
                                         @else
                                             {{-- A worker: which site it belongs to, from its folder --}}
                                             <li title="{{ $system['root'] }}">◆ {{ $system['stack'] ?? '—' }} <span class="sg-map-muted">· {{ $system['site'] ?? $system['root'] ?? '—' }}</span></li>

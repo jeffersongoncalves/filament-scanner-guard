@@ -172,6 +172,27 @@ return [
         'new' => 'جديد',
         'ignored' => 'متجاهل',
     ],
+    'inventory_changes' => [
+        'label' => 'تغيير في الجرد',
+        'plural_label' => 'تغييرات الجرد',
+        'changed_at' => 'متى',
+        'server' => 'الخادم',
+        'kind' => 'النوع',
+        'name' => 'الاسم',
+        'old_value' => 'قبل',
+        'new_value' => 'بعد',
+        'change' => 'التغيير',
+        'kinds' => [
+            'service' => 'خدمة',
+            'site' => 'موقع',
+            'alias' => 'اسم بديل',
+        ],
+        'changes' => [
+            'added' => 'أضيف',
+            'removed' => 'أزيل',
+            'changed' => 'تغيّر',
+        ],
+    ],
     'status' => [
         'title' => 'حالة الخوادم',
         'servers_online' => 'الخوادم المتصلة',

@@ -172,6 +172,27 @@ return [
         'new' => 'Новое',
         'ignored' => 'Игнорируется',
     ],
+    'inventory_changes' => [
+        'label' => 'Изменение инвентаря',
+        'plural_label' => 'Изменения инвентаря',
+        'changed_at' => 'Когда',
+        'server' => 'Сервер',
+        'kind' => 'Тип',
+        'name' => 'Имя',
+        'old_value' => 'До',
+        'new_value' => 'После',
+        'change' => 'Изменение',
+        'kinds' => [
+            'service' => 'Сервис',
+            'site' => 'Сайт',
+            'alias' => 'Алиас',
+        ],
+        'changes' => [
+            'added' => 'Добавлено',
+            'removed' => 'Удалено',
+            'changed' => 'Изменено',
+        ],
+    ],
     'status' => [
         'title' => 'Статус серверов',
         'servers_online' => 'Серверы онлайн',
