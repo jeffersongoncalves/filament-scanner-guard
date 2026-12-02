@@ -207,7 +207,7 @@ return [
         'status' => 'Situación',
         'ports' => 'Puertos',
         'project' => 'Proyecto compose',
-        'public_ports' => 'Publicado en todas las direcciones',
+        'public_ports' => 'Publicado en todas las direcciones: docker ignora ufw',
     ],
     'status' => [
         'title' => 'Estado de los servidores',

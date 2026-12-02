@@ -207,7 +207,7 @@ return [
         'status' => 'الوضع',
         'ports' => 'المنافذ',
         'project' => 'مشروع compose',
-        'public_ports' => 'منشور على جميع العناوين',
+        'public_ports' => 'منشور على جميع العناوين: docker يتجاوز ufw',
     ],
     'status' => [
         'title' => 'حالة الخوادم',

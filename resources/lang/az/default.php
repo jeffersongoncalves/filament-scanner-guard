@@ -207,7 +207,7 @@ return [
         'status' => 'Status',
         'ports' => 'Portlar',
         'project' => 'Compose layihəsi',
-        'public_ports' => 'Bütün ünvanlarda yayımlanıb',
+        'public_ports' => 'Bütün ünvanlarda yayımlanıb: docker ufw-ni keçir',
     ],
     'status' => [
         'title' => 'Serverlərin vəziyyəti',

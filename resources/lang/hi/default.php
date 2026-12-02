@@ -207,7 +207,7 @@ return [
         'status' => 'स्थिति',
         'ports' => 'पोर्ट',
         'project' => 'compose प्रोजेक्ट',
-        'public_ports' => 'सभी पतों पर प्रकाशित',
+        'public_ports' => 'सभी पतों पर प्रकाशित: docker ufw को बायपास करता है',
     ],
     'status' => [
         'title' => 'सर्वर स्थिति',

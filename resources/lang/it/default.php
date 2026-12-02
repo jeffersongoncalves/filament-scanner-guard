@@ -207,7 +207,7 @@ return [
         'status' => 'Condizione',
         'ports' => 'Porte',
         'project' => 'Progetto compose',
-        'public_ports' => 'Pubblicata su tutti gli indirizzi',
+        'public_ports' => 'Pubblicata su tutti gli indirizzi: docker aggira ufw',
     ],
     'status' => [
         'title' => 'Stato dei server',
