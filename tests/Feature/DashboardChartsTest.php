@@ -15,7 +15,12 @@ use function Livewire\invade;
 
 function chartData(string $widget): array
 {
-    return invade(Livewire::test($widget)->assertOk()->instance())->getCachedData();
+    return invade(Livewire::test($widget)->assertOk()->instance())->getData();
+}
+
+function chartOptions(string $widget): array
+{
+    return Livewire::test($widget)->assertOk()->get('options');
 }
 
 it('shows the charts on the metrics page', function () {
@@ -56,8 +61,25 @@ it('stacks the bans of each day by reason, most frequent first', function () {
         ->and($series['web_attack'])->toBe([0, 0, 2, 1])
         ->and($series['ssh_bruteforce'])->toBe([0, 0, 1, 1])
         ->and($series[__('filament-scanner-guard::default.reason.scanner_path')])->toBe([1, 0, 0, 0])
-        ->and(collect($data['datasets'])->pluck('stack')->unique()->all())->toBe(['bans'])
-        ->and(collect($data['datasets'])->pluck('backgroundColor')->unique())->toHaveCount(3);
+        ->and(chartOptions(BansPerDayChart::class)['chart']['stacked'])->toBeTrue();
+});
+
+it('renders the charts as ApexCharts options', function () {
+    createBan(['reason' => 'web_attack']);
+    createBan(['reason' => 'ssh_bruteforce']);
+
+    $bar = chartOptions(BansPerDayChart::class);
+    $donut = chartOptions(BansByReasonChart::class);
+    $horizontal = chartOptions(TopMatchedValuesChart::class);
+
+    expect($bar['chart']['type'])->toBe('bar')
+        ->and(collect($bar['series'])->pluck('name')->all())->toBe(['ssh_bruteforce', 'web_attack'])
+        ->and($bar['xaxis']['categories'])->toHaveCount(14)
+        ->and($donut['chart']['type'])->toBe('donut')
+        ->and($donut['series'])->toBe([1, 1])
+        ->and($donut['labels'])->toBe(['ssh_bruteforce', 'web_attack'])
+        ->and($horizontal['plotOptions']['bar']['horizontal'])->toBeTrue()
+        ->and(filament()->getDefaultPanel()->hasPlugin('filament-apex-charts'))->toBeTrue();
 });
 
 it('draws no series without bans', function () {

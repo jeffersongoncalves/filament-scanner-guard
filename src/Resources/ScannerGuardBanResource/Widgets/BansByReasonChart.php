@@ -2,22 +2,19 @@
 
 namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource\Widgets;
 
-use Filament\Widgets\ChartWidget;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBanResource;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardBan;
 
-class BansByReasonChart extends ChartWidget
+class BansByReasonChart extends ScannerGuardChart
 {
-    protected static ?string $pollingInterval = null;
-
     public function getHeading(): ?string
     {
-        return __('filament-scanner-guard::default.charts.bans_by_reason');
+        return static::$heading ?? __('filament-scanner-guard::default.charts.bans_by_reason');
     }
 
     protected function getType(): string
     {
-        return 'doughnut';
+        return 'donut';
     }
 
     protected function getData(): array
