@@ -94,12 +94,23 @@ class ScannerGuardAgentEventResource extends Resource
                     ->badge()
                     ->color('gray')
                     ->searchable(),
+                TextColumn::make('user')
+                    ->label(__('filament-scanner-guard::default.agent_events.user'))->translateLabel(false)
+                    ->state(fn (ScannerGuardAgentEvent $record): ?string => $record->fields['user'] ?? null)
+                    ->placeholder('—'),
+                TextColumn::make('method')
+                    ->label(__('filament-scanner-guard::default.agent_events.method'))->translateLabel(false)
+                    ->state(fn (ScannerGuardAgentEvent $record): ?string => $record->fields['method'] ?? null)
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('—'),
                 TextColumn::make('fields')
                     ->label(__('filament-scanner-guard::default.agent_events.fields'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentEvent $record): string => static::compactFields($record->fields))
                     ->fontFamily('mono')
                     ->limit(60)
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('ip')
                     ->label(__('filament-scanner-guard::default.agent_events.ip'))->translateLabel(false)
                     ->state(fn (ScannerGuardAgentEvent $record): ?string => static::decrypted($record, 'ip'))

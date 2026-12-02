@@ -165,6 +165,8 @@ return [
         'source' => 'サーバー',
         'rule' => 'ルール',
         'fields' => '詳細',
+        'user' => 'ユーザー',
+        'method' => '方式',
         'ip' => 'IP',
         'pattern' => 'パターン',
         'line' => 'ログ行',
