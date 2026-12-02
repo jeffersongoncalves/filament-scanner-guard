@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.33.0 - 2026-12-02
+
+### Docker containers
+
+Backport of 3.33.0 (Filament 4): read-only **Containers** page, *Container* kind in inventory changes. Requires jeffersongoncalves/laravel-scanner-guard ^2.24.
+
+PR #154
+
 ## 2.32.0 - 2026-12-02
 
 ### Changed
@@ -155,6 +163,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
