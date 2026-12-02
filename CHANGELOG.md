@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.31.0 - 2026-12-01
+
+### Changed
+
+- Agent events: the user and method of each event (e.g. an SSH login) have their own columns; the details column, which repeats them, starts hidden and can be shown from the column toggle.
+
 ## 1.30.0 - 2026-12-01
 
 ### Added
@@ -143,6 +149,7 @@ Same as 3.14.0, for Filament 3.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
