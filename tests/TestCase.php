@@ -19,6 +19,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Tests\Fixtures\StatusPanelProvider;
 use JeffersonGoncalves\Filament\ScannerGuard\Tests\Fixtures\TestPanelProvider;
 use JeffersonGoncalves\PestPluginDatabaseMigrations\LoadsPackageMigrations;
 use JeffersonGoncalves\ScannerGuard\ScannerGuardServiceProvider as LaravelScannerGuardServiceProvider;
+use Leandrocfe\FilamentApexCharts\FilamentApexChartsServiceProvider;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use RyanChandler\BladeCaptureDirective\BladeCaptureDirectiveServiceProvider;
@@ -45,6 +46,7 @@ abstract class TestCase extends Orchestra
             TablesServiceProvider::class,
             WidgetsServiceProvider::class,
             FilamentServiceProvider::class,
+            FilamentApexChartsServiceProvider::class,
             TestPanelProvider::class,
             StatusPanelProvider::class,
             LaravelScannerGuardServiceProvider::class,

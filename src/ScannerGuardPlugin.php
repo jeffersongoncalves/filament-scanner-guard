@@ -37,6 +37,7 @@ use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardDiagnosisRequest;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardFindingMute;
 use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 use JeffersonGoncalves\ScannerGuard\Topology;
+use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
 
 class ScannerGuardPlugin implements Plugin
 {
@@ -121,6 +122,11 @@ class ScannerGuardPlugin implements Plugin
             ->pages([
                 MetricsPage::class,
             ]);
+
+        // The metrics charts are ApexCharts widgets, whose view looks this plugin up on the panel.
+        if (! $panel->hasPlugin('filament-apex-charts')) {
+            $panel->plugin(FilamentApexChartsPlugin::make());
+        }
 
         // Core 2.1+: the resource itself stays hidden unless this app receives heartbeats.
         if (class_exists(ScannerGuardAgent::class)) {
