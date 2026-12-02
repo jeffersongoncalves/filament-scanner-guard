@@ -2,20 +2,13 @@
 
 namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets;
 
-use Filament\Widgets\ChartWidget;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardBan;
 
-class TopMatchedValuesChart extends ChartWidget
+class TopMatchedValuesChart extends ScannerGuardChart
 {
-    protected ?string $heading = null;
-
-    protected ?string $pollingInterval = null;
-
-    protected int|string|array $columnSpan = 1;
-
     public function getHeading(): ?string
     {
-        return $this->heading ?? __('filament-scanner-guard::default.charts.top_matched_values');
+        return static::$heading ?? __('filament-scanner-guard::default.charts.top_matched_values');
     }
 
     protected function getType(): string
@@ -43,15 +36,11 @@ class TopMatchedValuesChart extends ChartWidget
         ];
     }
 
-    protected function getOptions(): array
+    protected function getChartOptions(): array
     {
         return [
-            'indexAxis' => 'y',
-            'plugins' => [
-                'legend' => [
-                    'display' => false,
-                ],
-            ],
+            'plotOptions' => ['bar' => ['horizontal' => true]],
+            'legend' => ['show' => false],
         ];
     }
 }

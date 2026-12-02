@@ -2,18 +2,11 @@
 
 namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets;
 
-use Filament\Widgets\ChartWidget;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardBan;
 
-class BansBySourceChart extends ChartWidget
+class BansBySourceChart extends ScannerGuardChart
 {
-    protected ?string $heading = null;
-
-    protected ?string $pollingInterval = null;
-
-    protected int|string|array $columnSpan = 1;
-
     public static function canView(): bool
     {
         return ScannerGuardPlugin::receivesForwardedBans();
@@ -21,12 +14,12 @@ class BansBySourceChart extends ChartWidget
 
     public function getHeading(): ?string
     {
-        return $this->heading ?? __('filament-scanner-guard::default.charts.bans_by_source');
+        return static::$heading ?? __('filament-scanner-guard::default.charts.bans_by_source');
     }
 
     protected function getType(): string
     {
-        return 'doughnut';
+        return 'donut';
     }
 
     protected function getData(): array
