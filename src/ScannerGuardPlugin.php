@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\FleetMapPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\MetricsPage;
 use JeffersonGoncalves\Filament\ScannerGuard\Pages\PublicStatusPage;
+use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentContainers\ScannerGuardAgentContainerResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentDiagnoses\ScannerGuardAgentDiagnosisResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentEvents\ScannerGuardAgentEventResource;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentInventoryChanges\ScannerGuardAgentInventoryChangeResource;
@@ -28,6 +29,7 @@ use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardFindingMutes\
 use JeffersonGoncalves\IpReputation\IpReputation;
 use JeffersonGoncalves\IpReputation\Network;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgent;
+use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentContainer;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentDiagnosis;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentEvent;
 use JeffersonGoncalves\ScannerGuard\Models\ScannerGuardAgentInventoryChange;
@@ -167,6 +169,11 @@ class ScannerGuardPlugin implements Plugin
         // Core 2.23+, hidden until its create_agent_inventory_changes migration ran.
         if (class_exists(ScannerGuardAgentInventoryChange::class)) {
             $panel->resources([ScannerGuardAgentInventoryChangeResource::class]);
+        }
+
+        // Core 2.24+, hidden until its create_scanner_guard_agent_containers migration ran.
+        if (class_exists(ScannerGuardAgentContainer::class)) {
+            $panel->resources([ScannerGuardAgentContainerResource::class]);
         }
 
         // Outside the auth middleware, like the login page.
@@ -514,6 +521,14 @@ class ScannerGuardPlugin implements Plugin
         return static::receivesSnapshots()
             && class_exists(ScannerGuardAgentInventoryChange::class)
             && once(fn (): bool => Schema::hasTable((new ScannerGuardAgentInventoryChange)->getTable()));
+    }
+
+    /** Core 2.24+ after its create_scanner_guard_agent_containers migration ran. */
+    public static function storesContainers(): bool
+    {
+        return static::receivesSnapshots()
+            && class_exists(ScannerGuardAgentContainer::class)
+            && once(fn (): bool => Schema::hasTable((new ScannerGuardAgentContainer)->getTable()));
     }
 
     public static function mutesFindings(): bool
