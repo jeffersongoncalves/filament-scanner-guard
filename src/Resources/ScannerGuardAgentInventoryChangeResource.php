@@ -84,7 +84,8 @@ class ScannerGuardAgentInventoryChangeResource extends Resource
                     ->preload(),
                 SelectFilter::make('kind')
                     ->label(__('filament-scanner-guard::default.inventory_changes.kind'))->translateLabel(false)->modifyFormFieldUsing(ScannerGuardPlugin::translatedOnce(...))
-                    ->options(fn (): array => collect([ScannerGuardAgentInventoryChange::SERVICE, ScannerGuardAgentInventoryChange::SITE, ScannerGuardAgentInventoryChange::ALIAS])
+                    // The container kind comes with core 2.24+.
+                    ->options(fn (): array => collect([ScannerGuardAgentInventoryChange::SERVICE, ScannerGuardAgentInventoryChange::SITE, ScannerGuardAgentInventoryChange::ALIAS, ...(defined(ScannerGuardAgentInventoryChange::class.'::CONTAINER') ? ['container'] : [])])
                         ->mapWithKeys(fn (string $kind): array => [$kind => __("filament-scanner-guard::default.inventory_changes.kinds.{$kind}")])
                         ->all()),
             ]);
