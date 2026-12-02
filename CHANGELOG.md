@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.33.0 - 2026-12-02
+
+### Docker containers
+
+- New read-only **Containers** page (core 2.24+, agent 2.23.0+): every container of the fleet with server, image, version, state, status, ports and compose project, filterable by server and state.
+- Ports published on `0.0.0.0` / `[::]` show in red (docker bypasses ufw).
+- Inventory changes: new *Container* kind.
+- Requires jeffersongoncalves/laravel-scanner-guard ^2.24.
+
+PR #153
+
 ## 3.32.0 - 2026-12-02
 
 ### Changed
@@ -159,6 +170,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
