@@ -165,6 +165,8 @@ return [
         'source' => 'Sunucu',
         'rule' => 'Kural',
         'fields' => 'Ayrıntılar',
+        'user' => 'Kullanıcı',
+        'method' => 'Yöntem',
         'ip' => 'IP',
         'pattern' => 'Desen',
         'line' => 'Log satırı',
