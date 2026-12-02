@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.32.0 - 2026-12-02
+
+### Changed
+
+- Metrics page: the charts are drawn with ApexCharts (leandrocfe/filament-apex-charts ^5.1). The plugin registers FilamentApexChartsPlugin on the panel when it is not there yet.
+
 ## 2.31.0 - 2026-12-01
 
 ### Changed
@@ -149,6 +155,7 @@ Same as 3.14.0, for Filament 4.
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
