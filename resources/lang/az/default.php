@@ -165,6 +165,8 @@ return [
         'source' => 'Server',
         'rule' => 'Qayda',
         'fields' => 'Təfərrüatlar',
+        'user' => 'İstifadəçi',
+        'method' => 'Metod',
         'ip' => 'IP',
         'pattern' => 'Şablon',
         'line' => 'Log sətri',

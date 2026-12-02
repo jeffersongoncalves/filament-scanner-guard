@@ -165,6 +165,8 @@ return [
         'source' => 'Server',
         'rule' => 'Regola',
         'fields' => 'Dettagli',
+        'user' => 'Utente',
+        'method' => 'Metodo',
         'ip' => 'IP',
         'pattern' => 'Pattern',
         'line' => 'Riga di log',

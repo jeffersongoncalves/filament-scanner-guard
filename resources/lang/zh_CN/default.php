@@ -165,6 +165,8 @@ return [
         'source' => '服务器',
         'rule' => '规则',
         'fields' => '详情',
+        'user' => '用户',
+        'method' => '方式',
         'ip' => 'IP',
         'pattern' => '模式',
         'line' => '日志行',

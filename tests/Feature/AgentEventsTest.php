@@ -46,8 +46,17 @@ it('lists agent events with their fields, the stored ip and badges', function ()
 
     expect(ScannerGuardAgentEventResource::canAccess())->toBeTrue();
 
-    Livewire::test(ListScannerGuardAgentEvents::class)
+    $list = Livewire::test(ListScannerGuardAgentEvents::class);
+
+    // The user and method have their own columns, so the details start hidden.
+    expect($list->instance()->getTable()->getColumn('fields')->isToggledHiddenByDefault())->toBeTrue();
+
+    $list
         ->assertCanSeeTableRecords([$new, $ignored], inOrder: true)
+        ->assertTableColumnStateSet('user', 'deploy', $new)
+        ->assertTableColumnStateSet('method', 'publickey', $new)
+        ->assertTableColumnStateSet('user', 'root', $ignored)
+        ->assertTableColumnStateSet('method', null, $ignored)
         ->assertTableColumnStateSet('fields', 'user=deploy method=publickey key=SHA256:abc', $new)
         ->assertTableColumnStateSet('ip', '203.0.113.9', $new)
         ->assertTableColumnStateSet('ip', null, $ignored)

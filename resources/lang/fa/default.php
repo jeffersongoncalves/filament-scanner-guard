@@ -165,6 +165,8 @@ return [
         'source' => 'سرور',
         'rule' => 'قانون',
         'fields' => 'جزئیات',
+        'user' => 'کاربر',
+        'method' => 'روش',
         'ip' => 'IP',
         'pattern' => 'الگو',
         'line' => 'خط لاگ',
