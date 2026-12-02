@@ -207,7 +207,7 @@ return [
         'status' => 'Status',
         'ports' => 'Ports',
         'project' => 'Compose-Projekt',
-        'public_ports' => 'Auf allen Adressen veröffentlicht',
+        'public_ports' => 'Auf allen Adressen veröffentlicht: Docker umgeht ufw',
     ],
     'status' => [
         'title' => 'Serverstatus',

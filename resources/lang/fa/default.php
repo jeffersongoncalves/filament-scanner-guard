@@ -207,7 +207,7 @@ return [
         'status' => 'حالت',
         'ports' => 'پورت‌ها',
         'project' => 'پروژه compose',
-        'public_ports' => 'منتشرشده روی همه آدرس‌ها',
+        'public_ports' => 'منتشرشده روی همه آدرس‌ها: docker از ufw عبور می‌کند',
     ],
     'status' => [
         'title' => 'وضعیت سرورها',

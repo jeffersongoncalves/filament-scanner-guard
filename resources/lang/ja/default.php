@@ -207,7 +207,7 @@ return [
         'status' => 'ステータス',
         'ports' => 'ポート',
         'project' => 'Compose プロジェクト',
-        'public_ports' => 'すべてのアドレスで公開',
+        'public_ports' => 'すべてのアドレスで公開: docker は ufw を迂回します',
     ],
     'status' => [
         'title' => 'サーバーステータス',
