@@ -2,7 +2,6 @@
 
 namespace JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardBans\Widgets;
 
-use Filament\Widgets\ChartWidget;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
 use JeffersonGoncalves\ScannerGuard\ScannerGuard;
 
@@ -10,14 +9,8 @@ use JeffersonGoncalves\ScannerGuard\ScannerGuard;
  * Which sites are attacked (core 2.19+, its add_host migration): bans per
  * host over the plugin's chart window, the 15 most attacked.
  */
-class BansByHostChart extends ChartWidget
+class BansByHostChart extends ScannerGuardChart
 {
-    protected ?string $heading = null;
-
-    protected ?string $pollingInterval = null;
-
-    protected int|string|array $columnSpan = 1;
-
     public static function canView(): bool
     {
         return ScannerGuardPlugin::storesBanHost();
@@ -25,7 +18,7 @@ class BansByHostChart extends ChartWidget
 
     public function getHeading(): ?string
     {
-        return $this->heading ?? __('filament-scanner-guard::default.charts.bans_by_host');
+        return static::$heading ?? __('filament-scanner-guard::default.charts.bans_by_host');
     }
 
     protected function getType(): string
@@ -48,15 +41,11 @@ class BansByHostChart extends ChartWidget
         ];
     }
 
-    protected function getOptions(): array
+    protected function getChartOptions(): array
     {
         return [
-            'indexAxis' => 'y',
-            'plugins' => [
-                'legend' => [
-                    'display' => false,
-                ],
-            ],
+            'plotOptions' => ['bar' => ['horizontal' => true]],
+            'legend' => ['show' => false],
         ];
     }
 }
