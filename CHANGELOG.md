@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.32.0 - 2026-12-02
+
+### Changed
+
+- Metrics page: the charts are drawn with ApexCharts (leandrocfe/filament-apex-charts ^5.1). The plugin registers FilamentApexChartsPlugin on the panel when it is not there yet.
+
 ## 3.31.0 - 2026-12-01
 
 ### Changed
@@ -153,6 +159,7 @@ Update `jeffersongoncalves/laravel-scanner-guard` to 2.5, re-publish its migrati
   
   ```php
   ScannerGuardPlugin::make()->revealAgentSecret(fn (): bool => auth()->user()->is_admin); // your own check
+  
   
   
   
