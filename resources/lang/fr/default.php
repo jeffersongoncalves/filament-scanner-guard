@@ -207,7 +207,7 @@ return [
         'status' => 'Statut',
         'ports' => 'Ports',
         'project' => 'Projet compose',
-        'public_ports' => 'Publié sur toutes les adresses',
+        'public_ports' => 'Publié sur toutes les adresses : docker contourne ufw',
     ],
     'status' => [
         'title' => 'État des serveurs',

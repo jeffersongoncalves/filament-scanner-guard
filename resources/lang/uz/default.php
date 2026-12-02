@@ -207,7 +207,7 @@ return [
         'status' => 'Status',
         'ports' => 'Portlar',
         'project' => 'Compose loyihasi',
-        'public_ports' => 'Barcha manzillarda eʼlon qilingan',
+        'public_ports' => 'Barcha manzillarda eʼlon qilingan: docker ufw ni chetlab oʻtadi',
     ],
     'status' => [
         'title' => 'Serverlar holati',

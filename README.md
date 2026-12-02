@@ -232,7 +232,7 @@ Run the core's `create_scanner_guard_agent_inventory_changes_table` migration an
 
 ### Docker containers (central app, core 2.24+, agent 2.23.0+)
 
-Run the core's `create_scanner_guard_agent_containers_table` migration and a **Containers** page lists every Docker container of the fleet (running or stopped) with its server, image, version, state, status, published ports and compose project, filterable by server and state. A port published on `0.0.0.0` / `[::]` shows in red: docker bypasses ufw for it. Containers that show up, change image/version or go away also land in **Inventory changes** (kind *Container*). Read-only.
+On a central app that receives snapshots (same setup as the fleet map), run the core's `create_scanner_guard_agent_containers_table` migration and a **Containers** page lists every Docker container of the fleet (running or stopped) with its server, image, version, state, status, published ports and compose project, filterable by server and state. A port published on `0.0.0.0` / `[::]` shows in red: docker bypasses ufw for it. Containers that show up, change image/version or go away also land in **Inventory changes** (kind *Container*). Read-only.
 
 ### Public status page (central app)
 

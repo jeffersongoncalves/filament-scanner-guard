@@ -207,7 +207,7 @@ return [
         'status' => '运行状态',
         'ports' => '端口',
         'project' => 'Compose 项目',
-        'public_ports' => '在所有地址上发布',
+        'public_ports' => '在所有地址上发布：docker 会绕过 ufw',
     ],
     'status' => [
         'title' => '服务器状态',
