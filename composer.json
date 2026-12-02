@@ -26,6 +26,7 @@
         "filament/filament": "^3.3",
         "jeffersongoncalves/filament-action-export": "^1.6.1",
         "jeffersongoncalves/laravel-scanner-guard": "^2.22",
+        "leandrocfe/filament-apex-charts": "^3.2",
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
