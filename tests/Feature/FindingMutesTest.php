@@ -25,7 +25,7 @@ it('mutes a finding from the panel, with a reason and an end, and takes it off a
 
     Livewire::test(ManageScannerGuardFindingMutes::class)
         ->callAction('create', ['source' => 'db-01', 'pattern' => 'eol-mysql:*', 'reason' => 'Upgrade in Q1', 'expires_at' => now()->addMonth()->toDateTimeString()])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     $mute = ScannerGuardFindingMute::query()->sole();
     expect([$mute->source, $mute->pattern, $mute->reason, $mute->muted_by])->toBe(['db-01', 'eol-mysql:*', 'Upgrade in Q1', 'Ops'])
@@ -43,7 +43,7 @@ it('mutes a finding from the panel, with a reason and an end, and takes it off a
 it('refuses a mute without a reason or that already ended', function () {
     Livewire::test(ManageScannerGuardFindingMutes::class)
         ->callAction('create', ['source' => '*', 'pattern' => 'eol-php:*', 'reason' => '', 'expires_at' => now()->subDay()->toDateTimeString()])
-        ->assertHasActionErrors(['reason' => 'required', 'expires_at']);
+        ->assertHasFormErrors(['reason' => 'required', 'expires_at']);
 });
 
 it('mutes a finding straight from the fleet map', function () {
@@ -52,7 +52,7 @@ it('mutes a finding straight from the fleet map', function () {
     Livewire::test(FleetMapPage::class)
         ->assertSee('MySQL 5.7 is out of support')
         ->callAction('mute', ['reason' => 'Known, upgrade planned'], ['source' => 'db-01', 'key' => 'eol-mysql:5.7'])
-        ->assertHasNoActionErrors()
+        ->assertHasNoFormErrors()
         ->assertDontSee('MySQL 5.7 is out of support');
 
     $mute = ScannerGuardFindingMute::query()->sole();
@@ -78,7 +78,7 @@ it('sets the public IPs of a server in the panel, and the map follows them', fun
 
     Livewire::test(ListScannerGuardAgents::class)
         ->callTableAction('public_ips', $agent, ['public_ips' => ['198.51.100.90', '2001:0db8::90']])
-        ->assertHasNoTableActionErrors()
+        ->assertHasNoFormErrors()
         ->assertTableColumnStateSet('public_ip', ['198.51.100.90', '2001:db8::90'], $agent);
 
     expect($agent->refresh()->public_ips)->toBe(['198.51.100.90', '2001:db8::90'])
@@ -86,7 +86,7 @@ it('sets the public IPs of a server in the panel, and the map follows them', fun
 
     Livewire::test(ListScannerGuardAgents::class)
         ->callTableAction('public_ips', $agent, ['public_ips' => ['not-an-ip']])
-        ->assertHasTableActionErrors();
+        ->assertHasFormErrors();
 });
 
 it('leaves out an editor\'s remote server listening on the loopback', function () {
