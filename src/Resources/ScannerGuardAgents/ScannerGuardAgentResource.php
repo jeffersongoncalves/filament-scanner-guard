@@ -17,6 +17,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use JeffersonGoncalves\Filament\ScannerGuard\Actions\UpdateAgentsAction;
@@ -46,9 +47,9 @@ class ScannerGuardAgentResource extends Resource
         return ScannerGuardPlugin::receivesHeartbeats() && parent::canAccess();
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
-        return false;
+        return Response::deny();
     }
 
     public static function table(Table $table): Table

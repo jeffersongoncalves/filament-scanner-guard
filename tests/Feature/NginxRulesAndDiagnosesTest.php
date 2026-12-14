@@ -32,7 +32,7 @@ it('turns an optional nginx rule on for every server but the exceptions', functi
 
     Livewire::test(ManageScannerGuardAgentNginxRules::class)
         ->callAction('create', ['name' => 'cms', 'enabled' => true, 'except' => ['wp-1']])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuard::denylist('web-1')['nginx_rules'])->toBe(['cms'])
         ->and(ScannerGuard::denylist('wp-1')['nginx_rules'])->toBe([])
@@ -44,7 +44,7 @@ it('refuses a rule the agent does not know', function () {
 
     Livewire::test(ManageScannerGuardAgentNginxRules::class)
         ->callAction('create', ['name' => 'anything', 'enabled' => true])
-        ->assertHasActionErrors(['name']);
+        ->assertHasFormErrors(['name']);
 });
 
 it('asks the chosen servers for a diagnosis and shows the verdict', function () {
@@ -58,7 +58,7 @@ it('asks the chosen servers for a diagnosis and shows the verdict', function () 
 
     Livewire::test(ListScannerGuardAgentDiagnoses::class)
         ->callAction('diagnoseIp', ['ip' => '203.0.113.9', 'sources' => ['web-1', 'web-2'], 'capture' => 30])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuardAgentDiagnosis::query()->pluck('source')->sort()->values()->all())->toBe(['web-1', 'web-2']);
 
@@ -80,7 +80,7 @@ it('refuses an invalid IP or capture', function (array $data, string $field) {
     // Core 2.11+ lists diagnoses per request: the action lives on that page.
     Livewire::test(class_exists(ScannerGuardDiagnosisRequest::class) ? ListScannerGuardDiagnosisRequests::class : ListScannerGuardAgentDiagnoses::class)
         ->callAction('diagnoseIp', $data + ['ip' => '203.0.113.9', 'sources' => ['web-1'], 'capture' => 0])
-        ->assertHasActionErrors([$field]);
+        ->assertHasFormErrors([$field]);
 })->with([
     'not an IP' => [['ip' => 'example.com'], 'ip'],
     'capture too long' => [['capture' => 121], 'capture'],

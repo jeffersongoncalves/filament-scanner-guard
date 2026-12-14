@@ -30,12 +30,12 @@ it('adds never block entries from the panel', function () {
     foreach (['nope', '0.0.0.0/0'] as $value) {
         Livewire::test(ManageScannerGuardBlocklist::class)
             ->callAction('create', ['type' => 'ignore', 'value' => $value])
-            ->assertHasActionErrors(['value']);
+            ->assertHasFormErrors(['value']);
     }
 
     Livewire::test(ManageScannerGuardBlocklist::class)
         ->callAction('create', ['type' => 'ignore', 'value' => '203.0.113.10'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuardBlocklistEntry::query()->sole()->type)->toBe(ScannerGuardBlocklistResource::TYPE_IGNORE)
         ->and(ScannerGuard::isIpIgnored('203.0.113.10'))->toBeTrue()

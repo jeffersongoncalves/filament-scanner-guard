@@ -26,10 +26,10 @@ it('asks the chosen agents to update, the latest release filled in', function ()
 
     Livewire::test(ListScannerGuardAgents::class)
         ->mountAction('updateAgents')
-        ->assertActionDataSet(['version' => '2.14.0'])
-        ->setActionData(['sources' => ['web-1']])
+        ->assertSchemaStateSet(['version' => '2.14.0'])
+        ->fillForm(['sources' => ['web-1']])
         ->callMountedAction()
-        ->assertHasNoActionErrors()
+        ->assertHasNoFormErrors()
         ->assertNotified(__('filament-scanner-guard::default.agent_update.sent', ['count' => 1, 'version' => '2.14.0']));
 
     expect($old->refresh()->update_to)->toBe('2.14.0')
@@ -42,9 +42,9 @@ it('fills in the newest release when the version is checked again', function () 
 
     Livewire::test(ListScannerGuardAgents::class)
         ->mountAction('updateAgents')
-        ->assertActionDataSet(['version' => '2.16.0'])
+        ->assertSchemaStateSet(['version' => '2.16.0'])
         ->callAction(TestAction::make('checkLatest')->schemaComponent('version'))
-        ->assertActionDataSet(['version' => '2.18.0']);
+        ->assertSchemaStateSet(['version' => '2.18.0']);
 });
 
 it('updates only the agents selected in the table', function () {
@@ -55,7 +55,7 @@ it('updates only the agents selected in the table', function () {
 
     Livewire::test(ListScannerGuardAgents::class)
         ->callTableBulkAction('updateSelected', [$a, $c], ['version' => '2.18.0'])
-        ->assertHasNoTableBulkActionErrors()
+        ->assertHasNoFormErrors()
         ->assertNotified(__('filament-scanner-guard::default.agent_update.sent', ['count' => 2, 'version' => '2.18.0']));
 
     expect([$a->refresh()->update_to, $b->refresh()->update_to, $c->refresh()->update_to])->toBe(['2.18.0', null, '2.18.0']);
@@ -67,7 +67,7 @@ it('only takes a release version', function () {
 
     Livewire::test(ListScannerGuardAgents::class)
         ->callAction('updateAgents', ['version' => 'latest; rm -rf /', 'sources' => ['web-1']])
-        ->assertHasActionErrors(['version']);
+        ->assertHasFormErrors(['version']);
 
     expect(ScannerGuardAgent::query()->sole()->update_to)->toBeNull();
 });

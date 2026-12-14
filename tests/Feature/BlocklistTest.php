@@ -29,11 +29,11 @@ it('validates IP entries and accepts CIDR ranges', function (string $value, bool
 it('creates entries from the blocklist page and rejects invalid IPs', function () {
     Livewire::test(ManageScannerGuardBlocklist::class)
         ->callAction('create', ['type' => 'ip', 'value' => 'nope'])
-        ->assertHasActionErrors(['value']);
+        ->assertHasFormErrors(['value']);
 
     Livewire::test(ManageScannerGuardBlocklist::class)
         ->callAction('create', ['type' => 'ip', 'value' => ' 9.9.9.0/24 ', 'note' => 'AS211590'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuardBlocklistEntry::where('value', '9.9.9.0/24')->exists())->toBeTrue()
         ->and(ScannerGuard::isIpBlocked('9.9.9.9'))->toBeTrue();
@@ -42,7 +42,7 @@ it('creates entries from the blocklist page and rejects invalid IPs', function (
 it('blocks User-Agent patterns added from the panel', function () {
     Livewire::test(ManageScannerGuardBlocklist::class)
         ->callAction('create', ['type' => 'user_agent', 'value' => '*zgrab*'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuard::matchUserAgent('Mozilla/5.0 zgrab/0.x'))->toBe('*zgrab*');
 });
@@ -52,7 +52,7 @@ it('rejects a duplicate entry of the same type', function () {
 
     Livewire::test(ManageScannerGuardBlocklist::class)
         ->callAction('create', ['type' => 'ip', 'value' => '1.2.3.4'])
-        ->assertHasActionErrors(['value']);
+        ->assertHasFormErrors(['value']);
 });
 
 it('drops bulk-deleted entries from the core blocklist', function () {
@@ -70,7 +70,7 @@ it('queues a denylist sync on a blocklist change when sinks are configured', fun
 
     Livewire::test(ManageScannerGuardBlocklist::class)
         ->callAction('create', ['type' => 'ip', 'value' => '1.2.3.4'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     Queue::assertPushed(SyncDenylist::class);
 });
@@ -78,7 +78,7 @@ it('queues a denylist sync on a blocklist change when sinks are configured', fun
 it('bans a raw IP from the bans list', function () {
     Livewire::test(ListScannerGuardBans::class)
         ->callAction('banIp', ['ip' => '203.0.113.7'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     $ban = ScannerGuardBan::query()->sole();
 
@@ -91,7 +91,7 @@ it('bans a raw IP from the bans list', function () {
 it('stores a manual IPv6 ban under the compressed form the server reports', function () {
     Livewire::test(ListScannerGuardBans::class)
         ->callAction('banIp', ['ip' => '2001:0DB8:0000:0000:0000:0000:0000:0001'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuard::isBanned('2001:db8::1'))->toBeTrue()
         ->and(BanIpAction::canonicalIp('203.0.113.7'))->toBe('203.0.113.7');

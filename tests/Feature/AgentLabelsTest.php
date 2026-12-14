@@ -25,7 +25,7 @@ it('sets an agent group and tags from the table', function () {
 
     Livewire::test(ListScannerGuardAgents::class)
         ->callTableAction('labels', $agent, ['group' => 'Production', 'tags' => ['Forge', 'legacy']])
-        ->assertHasNoTableActionErrors();
+        ->assertHasNoFormErrors();
 
     expect($agent->refresh()->group)->toBe('Production')
         ->and($agent->tags)->toBe(['forge', 'legacy']);
@@ -38,7 +38,7 @@ it('sets the same group and tags on every selected agent, keeping their other ta
 
     Livewire::test(ListScannerGuardAgents::class)
         ->callTableBulkAction('labels', [$a, $b], ['group' => 'shop', 'add_tags' => ['Production'], 'remove_tags' => ['php7']])
-        ->assertHasNoTableBulkActionErrors()
+        ->assertHasNoFormErrors()
         ->assertNotified(trans_choice('filament-scanner-guard::default.agent_labels.bulk_saved', 2, ['count' => 2]));
 
     expect($a->refresh()->only(['group', 'tags']))->toBe(['group' => 'shop', 'tags' => ['forge', 'production']])

@@ -92,7 +92,7 @@ it('extends by the suggested step by default', function () {
 
     Livewire::test(ViewScannerGuardBan::class, ['record' => $ban->getKey()])
         ->callAction('extend')
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect($ban->fresh()->expires_at->timestamp)->toBe($expected->timestamp);
 });
