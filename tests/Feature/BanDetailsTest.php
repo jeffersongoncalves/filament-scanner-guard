@@ -20,7 +20,7 @@ it('extends an active ban from its current expiry', function () {
 
     Livewire::test(ViewScannerGuardBan::class, ['record' => $ban->getKey()])
         ->callAction('extend', ['duration' => 604800])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect($ban->fresh()->expires_at->timestamp)->toBe($expected->timestamp);
 });

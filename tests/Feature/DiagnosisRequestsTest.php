@@ -30,7 +30,7 @@ it('records who asked and shows what each server answered', function () {
 
     Livewire::test(ListScannerGuardDiagnosisRequests::class)
         ->callAction('diagnoseIp', ['ip' => '203.0.113.9', 'sources' => ['web-1', 'web-2'], 'capture' => 0])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     $request = ScannerGuardDiagnosisRequest::query()->sole();
     $web1 = $request->diagnoses()->where('source', 'web-1')->sole();

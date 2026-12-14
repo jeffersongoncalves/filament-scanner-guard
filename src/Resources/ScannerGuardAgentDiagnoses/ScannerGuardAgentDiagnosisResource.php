@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\HtmlString;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
@@ -38,9 +39,9 @@ class ScannerGuardAgentDiagnosisResource extends Resource
         return ScannerGuardPlugin::receivesAgentDiagnoses() && ! ScannerGuardPlugin::groupsDiagnoses() && parent::canAccess();
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
-        return false;
+        return Response::deny();
     }
 
     public static function infolist(Schema $schema): Schema

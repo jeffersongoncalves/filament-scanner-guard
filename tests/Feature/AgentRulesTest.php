@@ -26,7 +26,7 @@ it('sets a rule for every agent from the panel', function () {
 
     Livewire::test(ManageScannerGuardAgentRules::class)
         ->callAction('create', ['name' => 'web_attack', 'threshold' => 5, 'window' => '10m', 'ban' => '1d,7d , 30d'])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     expect(ScannerGuardAgentRule::query()->sole()->ban)->toBe('1d, 7d, 30d')
         ->and(ScannerGuard::agentRules())->toBe(['web_attack' => ['threshold' => 5, 'window' => 600, 'ban' => [86400, 604800, 2592000]]]);
@@ -37,7 +37,7 @@ it('refuses values the agents would not take', function (array $data, string $fi
 
     Livewire::test(ManageScannerGuardAgentRules::class)
         ->callAction('create', $data + ['name' => 'web_attack', 'threshold' => 5, 'window' => '10m', 'ban' => '1d'])
-        ->assertHasActionErrors([$field]);
+        ->assertHasFormErrors([$field]);
 })->with([
     'threshold 0' => [['threshold' => 0], 'threshold'],
     'window words' => [['window' => '10 minutes'], 'window'],

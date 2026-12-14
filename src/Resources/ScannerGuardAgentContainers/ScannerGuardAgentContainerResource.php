@@ -7,6 +7,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentContainers\Pages\ListScannerGuardAgentContainers;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
@@ -30,9 +31,9 @@ class ScannerGuardAgentContainerResource extends Resource
         return ScannerGuardPlugin::storesContainers() && parent::canAccess();
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
-        return false;
+        return Response::deny();
     }
 
     public static function table(Table $table): Table

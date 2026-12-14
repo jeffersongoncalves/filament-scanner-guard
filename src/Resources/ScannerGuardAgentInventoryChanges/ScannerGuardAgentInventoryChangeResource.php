@@ -7,6 +7,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use JeffersonGoncalves\Filament\ScannerGuard\Concerns\HasPluginNavigationGroup;
 use JeffersonGoncalves\Filament\ScannerGuard\Resources\ScannerGuardAgentInventoryChanges\Pages\ListScannerGuardAgentInventoryChanges;
 use JeffersonGoncalves\Filament\ScannerGuard\ScannerGuardPlugin;
@@ -29,9 +30,9 @@ class ScannerGuardAgentInventoryChangeResource extends Resource
         return ScannerGuardPlugin::logsInventoryChanges() && parent::canAccess();
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
-        return false;
+        return Response::deny();
     }
 
     public static function table(Table $table): Table
